@@ -46,7 +46,6 @@ export default function SessionView({ event, setShowParamsOverride }: Props) {
     const [unplacedStudents, setUnplacedStudents] = useState<UnplacedStudent[]>([])
     const [scheduleParams, setScheduleParams] = useState<ScheduleParams>()
     const [initialSessions, setInitialSessions] = useState<Session[]>([])
-
     const [refreshKey, setRefreshKey] = useState(0)
     const [showUnplacedStudents, setShowUnplacedStudents] = useState(false)
     const [showPlacementDialog, setShowPlacementDialog] = useState(false)
@@ -59,7 +58,7 @@ export default function SessionView({ event, setShowParamsOverride }: Props) {
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
     const isTablet = useMediaQuery(theme.breakpoints.down('md'))
     
-    const periods = Array.from(new Set(sessions.map(s => s.period))).sort((a, b) => a - b)
+    const periods = Array.from({ length: event.sessionCount }, (_, i) => i + 1)
 
     //Get Schedule
     useEffect(() => {
@@ -174,7 +173,84 @@ export default function SessionView({ event, setShowParamsOverride }: Props) {
         }))
     }
 
-    const placeStudent = (unplacedStudent: UnplacedStudent) => {
+    const onPlace = (placeSession: Session | undefined) => {
+        if (placementStudent && placeSession) {
+            setSessions(prev => prev.map(session => session.id === placeSession.id
+                ? {...session, students: [...session.students, placementStudent.student]}
+                : session
+            ))
+
+            setUnplacedStudents(prev => prev.filter(u => !(
+                u.student.id === placementStudent.student.id &&
+                u.career.id === placementStudent.career.id &&
+                u.period === placementStudent.period
+            )))
+        }
+    }
+
+    const swapStudentSchedule = (studentSessions: Session[], selectedSessions: Session[], altCareers: Career[] | undefined) => {
+        if (swapStudent) {
+            const selectedIds = new Set(selectedSessions.map(s => s.id))
+            const studentSessionIds = new Set(studentSessions.map(s => s.id))
+
+            // Update sessions
+            setSessions(prev => prev.map(session => {
+                if (!studentSessionIds.has(session.id) && !selectedIds.has(session.id))
+                    return session
+
+                const isSelected = selectedIds.has(session.id)
+
+                if (isSelected) {
+                    const isAdded = session.students.some(st => st.id === swapStudent.id)
+
+                    return isAdded ? session : {
+                        ...session,
+                        students: [...session.students, swapStudent]
+                    }
+                }
+
+                return {
+                    ...session,
+                    students: session.students.filter(st => st.id !== swapStudent.id)
+                }
+            }))
+
+            setUnplacedStudents(prev => {
+                // Remove entries for this student that have been placed
+                const updated = prev.filter(u =>
+                    u.student.id !== swapStudent.id ||
+                    !selectedSessions.some(s => s.period === u.period)
+                )
+
+                // Find previously placed sessions that have been removed
+                const removedSessions = studentSessions.filter(s =>
+                    !selectedIds.has(s.id) &&
+                    !selectedSessions.some(sel => sel.period === s.period)
+                )
+
+                // Add entries for newly unplaced sessions
+                removedSessions.forEach(s => {
+                    // Remove any existing entry for this student and period
+                    const filtered = updated.filter(u =>
+                        u.student.id !== swapStudent.id || u.period !== s.period
+                    )
+
+                    updated.splice(0, updated.length, ...filtered)
+
+                    updated.push({
+                        student: swapStudent,
+                        career: s.subject,
+                        altCareers: altCareers ?? [],
+                        period: s.period
+                    })
+                })
+
+                return updated
+            })
+        }
+    }
+
+    const setPlaceStudent = (unplacedStudent: UnplacedStudent) => {
         setPlacementStudent(unplacedStudent)
         setShowPlacementDialog(true)
     }
@@ -268,11 +344,11 @@ export default function SessionView({ event, setShowParamsOverride }: Props) {
             }
 
 
-            <UnplacedStudentList unplacedStudents={unplacedStudents} placeStudent={placeStudent}
+            <UnplacedStudentList unplacedStudents={unplacedStudents} placeStudent={setPlaceStudent}
                 open={showUnplacedStudents} handleClose={() => setShowUnplacedStudents(false)} />
-            <PlacementDialog placementStudent={placementStudent} sessions={sessions} unplacedStudents={unplacedStudents}
-                scheduleParams={scheduleParams} open={showPlacementDialog} handleClose={handleClosePlacement} />
-            <SwapDialog swapStudent={swapStudent} swapSurvey={swapSurvey} sessions={sessions} unplacedStudents={unplacedStudents}
+            <PlacementDialog placementStudent={placementStudent} sessions={sessions} scheduleParams={scheduleParams}
+                open={showPlacementDialog} onPlace={onPlace} handleClose={handleClosePlacement} />
+            <SwapDialog swapStudent={swapStudent} swapSurvey={swapSurvey} sessions={sessions} swapStudentSchedule={swapStudentSchedule}
                 scheduleParams={scheduleParams} open={showSwap} handleClose={handleCloseSwap} />
         </Grid>
     )

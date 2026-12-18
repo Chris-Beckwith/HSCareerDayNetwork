@@ -11,6 +11,8 @@ namespace CareerDayApi.DTOs
         public DateTime EventDate { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
+        public int SessionCount { get; set; }
+        public int AlternateChoices { get; set; }
         public int SurveyCompletePercent { get; set; }
     }
 }

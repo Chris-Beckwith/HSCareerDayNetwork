@@ -19,6 +19,8 @@ namespace CareerDayApi.Entities
 
         [Required]
         public EventPhase EventPhase { get; set; }
+        public int SessionCount { get; set; } = 3;
+        public int AlternateChoices { get; set; } = 2;
         public List<Speaker> Speakers { get; set; } = [];
         public List<Career> Careers { get; set; } = [];
         public string GUID { get; set; }

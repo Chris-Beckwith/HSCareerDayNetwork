@@ -29,6 +29,7 @@ export enum LicenseType {
 }
 
 export enum LicenseStatus {
+    Unregistered,
     Active,
     Expired,
     Cancelled

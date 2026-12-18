@@ -10,6 +10,8 @@ export interface CareerEvent {
     description: string
     surveyCompletePercent: number
     eventPhase: EventPhase
+    sessionCount: number
+    alternateChoices: number
     speakers: Speaker[]
     careers: Career[]
     guid: string
@@ -25,6 +27,8 @@ export interface CareerEvent {
     description: string
     surveyCompletePercent: number
     eventPhase: EventPhase
+    sessionCount: number
+    alternateChoices: number
     careers: Career[]
     guid: string
     qeCodeUrl: string

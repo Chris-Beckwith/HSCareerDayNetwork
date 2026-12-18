@@ -16,7 +16,7 @@ import EventDetails from "../../features/eventDetails/eventDetails";
 import Licenses from "../../features/licensing/Licenses";
 import LicenseRegistration from "../../features/licensing/LicenseRegistration";
 import About from "../../features/about/About";
-import LicenseInquiry from "../../features/licensing/LicenseInquiry";
+import Contact from "../../features/licensing/Contact";
 import { ADMIN_ROLE, ADMIN_FULL_SURVEY_ROLES, SCHOOL_USER_ROLE } from "../util/permissions";
 
 export const router = createBrowserRouter([
@@ -44,7 +44,7 @@ export const router = createBrowserRouter([
             { path: 'survey/:eventHash', element: <Survey /> },
             { path: 'registration/:inviteToken', element: <LicenseRegistration /> },
             { path: 'about', element: <About /> },
-            { path: 'inquiry', element: <LicenseInquiry /> },
+            { path: 'contact', element: <Contact /> },
             { path: 'server-error', element: <ServerError /> },
             { path: 'not-found', element: <NotFound /> },
             { path: '*', element: <NotFound />}

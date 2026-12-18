@@ -116,6 +116,8 @@ namespace CareerDayApi.Controllers
                 Description = eventDto.Description,
                 SurveyCompletePercent = 0,
                 EventPhase = eventPhase,
+                SessionCount = eventDto.SessionCount,
+                AlternateChoices = eventDto.AlternateChoices,
                 LicenseId = userLicenseId
             };
             _context.Events.Add(newEvent);
@@ -275,6 +277,8 @@ namespace CareerDayApi.Controllers
             updateEvent.Name = updateEventDto.Name;
             updateEvent.Description = updateEventDto.Description;
             updateEvent.SurveyCompletePercent = updateEventDto.SurveyCompletePercent;
+            updateEvent.SessionCount = updateEventDto.SessionCount;
+            updateEvent.AlternateChoices = updateEventDto.AlternateChoices;
 
             var result = await _context.SaveChangesAsync() > 0;
 

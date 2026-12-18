@@ -25,8 +25,8 @@ export default function LicenseForm({ cancelEdit }: Props) {
         defaultValues: {
             type: LicenseType.Full,
             expirationDate: dayjs().add(1, 'year'),
-            maxSchools: '5',
-            maxEvents: '5',
+            maxSchools: '1',
+            maxEvents: '1',
             email: ''
         }
     })

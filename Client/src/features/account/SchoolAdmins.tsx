@@ -27,6 +27,7 @@ export default function SchoolAdmins() {
     const [deleteUser, setDeleteUser] = useState<User | undefined>(undefined)
     const [showDeletePopup, setShowDeletePopup] = useState(false)
     const [confirmDeleteLoading, setConfirmDeleteLoading] = useState(false)
+    const [loading, setLoading] = useState(false)
     const navigate = useNavigate()
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
@@ -44,6 +45,7 @@ export default function SchoolAdmins() {
     }
 
     async function handleSaveUser(user: User) {
+        setLoading(true)
         try {
             if (selectedEvent && user.eventId !== parseInt(selectedEvent)) {
                 const updateUser = {
@@ -56,6 +58,7 @@ export default function SchoolAdmins() {
         } catch (error) {
             console.log(error)
         }
+        setLoading(false)
         setSelectedUser(undefined)
         setSelectedEvent('')
     }
@@ -146,7 +149,7 @@ export default function SchoolAdmins() {
                                         }
                                         <TableCell align="right" padding="none">
                                             {selectedUser && selectedUser === user
-                                                ? <AppSaveButton onClick={() => handleSaveUser(user)} />
+                                                ? <AppSaveButton onClick={() => handleSaveUser(user)} loading={loading} />
                                                 : <AppEditButton 
                                                     onClick={() => handleEditUser(user)} 
                                                     disabled={selectedUser && selectedUser !== user} />

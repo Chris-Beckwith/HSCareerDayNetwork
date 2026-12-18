@@ -16,7 +16,7 @@ export const speakerValidationSchema = yup.object({
                     return value.replace(/\D/g, "").length >= 10
                 }
             ),
-            type: yup.string().required()
+            type: yup.number().required()
         })
     )
 })

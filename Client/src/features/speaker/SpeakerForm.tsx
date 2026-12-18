@@ -19,7 +19,6 @@ import { setSpeaker } from "./speakerSlice";
 import SpeakerSchool from "./components/SpeakerSchool";
 import { Cancel } from "@mui/icons-material";
 import ConfirmDelete from "../../app/components/ConfirmDelete";
-import { PHONE_NUMBER_TYPE } from "../../app/util/constants";
 import AppBackButton from "../../app/components/AppBackButton";
 
 interface Props {
@@ -40,7 +39,7 @@ export default function SpeakerForm({ speaker, cancelEdit }: Props) {
             removePortrait: false,
             phoneNumbers: [
                 {
-                    type: PHONE_NUMBER_TYPE[0],
+                    type: 0,
                     number: "",
                 }
             ]
@@ -65,7 +64,7 @@ export default function SpeakerForm({ speaker, cancelEdit }: Props) {
             ...speaker,
             careerIds: speaker.careers.map(career => career.id).sort((a, b) => a - b),
             phoneNumbers: speaker.phoneNumbers.map(phone => ({
-                type: PHONE_NUMBER_TYPE[phone.type],
+                type: phone.type,
                 number: phone.number + (phone.ext ? " x" + phone.ext : ""),
                 primary: phone.isPrimary
             })),
@@ -76,6 +75,7 @@ export default function SpeakerForm({ speaker, cancelEdit }: Props) {
     }, [speaker, reset])
 
     async function handleAddSpeaker(data: FieldValues) {
+        console.log("data", data)
         try {
             const sanitiziedData = {
                 id: data.id ?? '',
@@ -91,7 +91,7 @@ export default function SpeakerForm({ speaker, cancelEdit }: Props) {
                         const match = phone.number.match(/^(\(\d{3}\)\s\d{3}-\d{4})(?:\s*x\s*(\d+))?$/i)
 
                         return {
-                            type: PHONE_NUMBER_TYPE.indexOf(phone.type),
+                            type: phone.type,
                             number: match?.[1] ?? "",
                             ext: match?.[2] ?? "",
                             isPrimary: index === 0

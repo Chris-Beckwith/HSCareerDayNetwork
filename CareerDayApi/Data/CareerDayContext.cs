@@ -45,6 +45,12 @@ namespace CareerDayApi.Data
                 .HasMany(c => c.Careers)
                 .WithMany();
 
+            builder.Entity<Event>(entity =>
+            {
+                entity.Property(e => e.SessionCount).HasDefaultValue(3);
+                entity.Property(e => e.AlternateChoices).HasDefaultValue(2);
+            });
+
             builder.Entity<Speaker>()
                 .HasMany(c => c.Careers)
                 .WithMany();

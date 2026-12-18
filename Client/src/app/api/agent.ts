@@ -87,6 +87,7 @@ axios.interceptors.response.use(async response => {
             toast.error("An unexpected server error occurred. Please try again.")
             break;
         default:
+            toast.error(data.title)
             break;
     }
 
@@ -248,7 +249,9 @@ const Export = {
 const License = {
     list: (params: URLSearchParams) => requests.get('license', params),
     create: (params: any) => requests.postForm('license/createLicense', params),
-    inviteOnly: (params: any) => requests.postForm('license/inviteOnly', params),
+    update: (params: any) => requests.putForm('license', params),
+    renew: (licenseId: any) => requests.put('license/renew', {licenseId}),
+    inviteOnly: (licenseId: any) => requests.post('license/inviteOnly', {licenseId}),
     licenseInvite: (tokenHash: string) => requests.get(`license/licenseInvite/${tokenHash}`),
     registerUser: (params: any) => requests.postForm('license/registerLicenseUserFromInvite', params)
 }

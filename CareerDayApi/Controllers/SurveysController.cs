@@ -291,13 +291,15 @@ namespace CareerDayApi.Controllers
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.LicenseId == null); //Admin LicenseId is null
             var students = await _context.Students.Where(s => s.EventId == eventId).ToListAsync();
             var surveys = new List<Survey>();
+            var primaryChoices = careerEvent.SessionCount;
+            var alternateChoices = careerEvent.AlternateChoices;
 
             foreach(Student s in students)
             {
                 if (!s.SurveyComplete) {
-                    var fiveCareers = careerEvent.Careers.OrderBy(x => Guid.NewGuid()).Take(5).ToList();
-                    var pCareers = fiveCareers.Take(3).ToList();
-                    var aCareers = fiveCareers.Skip(3).Take(2).ToList();
+                    var totalCareers = careerEvent.Careers.OrderBy(x => Guid.NewGuid()).Take(primaryChoices + alternateChoices).ToList();
+                    var pCareers = totalCareers.Take(primaryChoices).ToList();
+                    var aCareers = totalCareers.Skip(primaryChoices).Take(alternateChoices).ToList();
                     var survey = new Survey
                     {
                         Student = s,

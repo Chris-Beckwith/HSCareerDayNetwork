@@ -53,18 +53,14 @@ export default function SchedulingTool({ event, back }: Props) {
     const { eventPhases } = useAppSelector(state => state.careerEvents)
 
     const { control, handleSubmit, watch, reset, formState: { isDirty } } = useForm({
-        resolver: yupResolver<any>(schedulingValidationSchema),
-        defaultValues: {
-            sessionCount: 3
-        }
+        resolver: yupResolver<any>(schedulingValidationSchema)
     })
 
     const maxClassSizeValue = watch('maxClassSize') || 0
-    const sessionCountValue = watch('sessionCount') || 3
     
     const [checkedState, setCheckedState] = useState<CheckedState>(
         event.careers.reduce((acc: CheckedState, career) => {
-            acc[career.id] = Array(sessionCountValue).fill(0);
+            acc[career.id] = Array(event.sessionCount).fill(0);
             return acc;
         }, {} as CheckedState)
     )
@@ -214,7 +210,7 @@ export default function SchedulingTool({ event, back }: Props) {
                 eventId: event.id,
                 maxClassSize: Number(data.maxClassSize.replace(/,/g, "")),
                 minClassSize: Number(data.minClassSize.replace(/,/g, "")),
-                periodCount: sessionCountValue,
+                periodCount: event.sessionCount,
                 requiredPeriodForCareerList: checkedState,
                 sameSpeakersForCareerList: sameSpeakers,
                 careerMaxClassSizeList: careerMaxClassSizeList
@@ -279,7 +275,7 @@ export default function SchedulingTool({ event, back }: Props) {
                                         <Grid item xs={5} sm={4} sx={{ display: 'flex', justifyContent: 'center' }}>
                                             <Typography variant="body1"
                                                 sx={{ fontSize: DEFAULT_FONT_SIZE, fontWeight: '500' }}>
-                                                Number of Sessions: {sessionCountValue}
+                                                Number of Sessions: {event.sessionCount}
                                             </Typography>
                                         </Grid>
                                         <Grid item xs={5} sm={4} sx={{ display: 'flex', justifyContent: 'center' }}>
@@ -390,7 +386,7 @@ export default function SchedulingTool({ event, back }: Props) {
                                             </Grid>
                                         : <Grid container>
                                             <Grid item xs={4} sx={{ display: 'flex', flexDirection: 'row'}}>
-                                                {[...Array(sessionCountValue)].map((_, index) => (
+                                                {[...Array(event.sessionCount)].map((_, index) => (
                                                     <Typography key={index} 
                                                         sx={{ width: '20px', display: 'flex', justifyContent: 'center', fontSize: DEFAULT_FONT_SIZE }}>
                                                         {index + 1}
@@ -398,7 +394,7 @@ export default function SchedulingTool({ event, back }: Props) {
                                                 ))}
                                             </Grid>
                                             <Grid item xs={4} sx={{ display: 'flex', flexDirection: 'row'}}>
-                                                {[...Array(sessionCountValue)].map((_, index) => (
+                                                {[...Array(event.sessionCount)].map((_, index) => (
                                                     <Typography key={index} 
                                                         sx={{ width: '20px', display: 'flex', justifyContent: 'center', fontSize: DEFAULT_FONT_SIZE }}>
                                                         {index + 1}
@@ -406,7 +402,7 @@ export default function SchedulingTool({ event, back }: Props) {
                                                 ))}
                                             </Grid>
                                             <Grid item xs={4} sx={{ display: 'flex', flexDirection: 'row'}}>
-                                                {[...Array(sessionCountValue)].map((_, index) => (
+                                                {[...Array(event.sessionCount)].map((_, index) => (
                                                     <Typography key={index} 
                                                         sx={{ width: '20px', display: 'flex', justifyContent: 'center', fontSize: DEFAULT_FONT_SIZE }}>
                                                         {index + 1}
@@ -469,7 +465,7 @@ export default function SchedulingTool({ event, back }: Props) {
                                                         }}
                                                     />
                                                 }
-                                                {!showCareerMaxSize && [...Array(sessionCountValue)].map((_, index) => (
+                                                {!showCareerMaxSize && [...Array(event.sessionCount)].map((_, index) => (
                                                     <TriStateCheckbox key={index}
                                                         value={checkedState[career.id][index]}
                                                         handleChange={() => handleCheckboxChange(career.id, index)} />

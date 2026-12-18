@@ -6,22 +6,22 @@ import { Survey } from "../../../app/models/survey";
 import SessionDisplay from "./SessionDisplay";
 import ConfirmLessSwap from "./ComfirmLessSwap";
 import ConfirmSwap from "./ConfirmSwap";
-import { UnplacedStudent } from "../SessionView";
 import { ScheduleParams } from "../../../app/models/scheduleParams";
 import { blue, deepOrange } from "@mui/material/colors";
 import { DEFAULT_FONT_SIZE } from "../../../app/util/constants";
+import { Career } from "../../../app/models/career";
 
 interface Props {
     swapStudent: Student | undefined
     swapSurvey: Survey | undefined
     sessions: Session[]
-    unplacedStudents: UnplacedStudent[]
+    swapStudentSchedule: (studentSessions: Session[], selectedSessions: Session[], altCareers: Career[] | undefined) => void
     scheduleParams: ScheduleParams | undefined
     open: boolean
     handleClose: () => void
 }
 
-export default function SwapDialog({ swapStudent, swapSurvey, sessions, unplacedStudents, scheduleParams, open, handleClose }: Props) {
+export default function SwapDialog({ swapStudent, swapSurvey, sessions, swapStudentSchedule, scheduleParams, open, handleClose }: Props) {
     const [studentSessions, setStudentSessions] = useState<Session[]>([])
     const [availableSessions, setAvailableSessions] = useState<Session[]>([])
     const [altAvailSessions, setAltAvailSessions] = useState<Session[]>([])
@@ -81,43 +81,7 @@ export default function SwapDialog({ swapStudent, swapSurvey, sessions, unplaced
     }
 
     const handleSave = () => {
-        if (swapStudent) {
-            //Remove from unselected sessions
-            studentSessions.forEach(s => {
-                if (!selectedSessions.some(sel => sel.id === s.id)) {
-                    const index = s.students.findIndex(st => st.id === swapStudent.id)
-                    if (index !== -1) {
-                        s.students.splice(index, 1)
-                    }
-                }
-            })
-
-            //Add to selected sessions
-            selectedSessions.forEach(s => {
-                const isAdded = s.students.some(st => st.id === swapStudent.id)
-                if (!isAdded) {
-                    s.students.push(swapStudent)
-                }
-            })
-
-            if (selectedSessions.length === periods.length) {
-                let index = unplacedStudents.findIndex(u => u.student.id === swapStudent.id)
-                while (index !== -1) {
-                    unplacedStudents.splice(index, 1)
-                    index = unplacedStudents.findIndex(u => u.student.id === swapStudent.id)
-                }
-            }
-
-            let index = unplacedStudents.findIndex(u => u.student.id === swapStudent.id && 
-                selectedSessions.some(sel => sel.subject.id === u.career.id || u.altCareers.some(alt => alt.id === sel.subject.id))
-            )
-            while (index !== -1) {
-                unplacedStudents.splice(index, 1)
-                index = unplacedStudents.findIndex(u => u.student.id === swapStudent.id && 
-                    selectedSessions.some(sel => sel.subject.id === u.career.id || u.altCareers.some(alt => alt.id === sel.subject.id))
-                )
-            }
-        }
+        swapStudentSchedule(studentSessions, selectedSessions, swapSurvey?.alternateCareers)
         setShowSwapConfirm(false)
         handleClose()
     }

@@ -133,23 +133,24 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
 
     async function restoreEvent() {
         await agent.Event.restore(careerEvent.id)
-        dispatch(reloadEvents())
-        cancelView()
+            .then(() => dispatch(reloadEvents()))
+            .catch(error => console.log(error))
+            .finally(() => cancelView())
     }
 
     async function confirmDelete() {
         setConfirmDeleteLoading(true)
-        try {
-            if (careerEvent) {
-                await agent.Event.delete(careerEvent.id)
-                dispatch(reloadEvents())
-                setDeleteMode(false)
-                cancelView()
-            }
-        } catch (error) {
-            console.log(error)
+        if (careerEvent) {
+            await agent.Event.delete(careerEvent.id)
+                .then(() => dispatch(reloadEvents()))
+                .catch(error => console.log(error))
+                .finally(() => {
+                    setConfirmDeleteLoading(false)
+                    setDeleteMode(false)
+                    dispatch(reloadEvents())
+                    cancelView()
+                })
         }
-        setConfirmDeleteLoading(false)
     }
 
     async function confirmComplete() {
@@ -169,14 +170,10 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
 
     async function generateTestSurveys() {
         setTestDataLoading(true)
-        try {
-            await agent.Survey.generateTestSurveyResults(careerEvent.id)
-                .then(() => dispatch(reloadEvents()))
-                .catch(error => console.log(error))
-                .finally(() => setTestDataLoading(false))
-        } catch (error) {
-            console.log(error)
-        }
+        await agent.Survey.generateTestSurveyResults(careerEvent.id)
+            .then(() => dispatch(reloadEvents()))
+            .catch(error => console.log(error))
+            .finally(() => setTestDataLoading(false))
     }
 
     if (!careerEvent) return <NotFound />
@@ -243,8 +240,11 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
         setLoading(true)
         const eventPhaseId = findNextEventPhaseId(eventPhases, careerEvent.eventPhase.phaseName)
         await agent.Event.updatePhase(careerEvent.id, eventPhaseId)
-        dispatch(reloadEvents())
-        setLoading(false)
+            .then(() => dispatch(reloadEvents()))
+            .catch(error => console.log(error))
+            .finally(() => {
+                setLoading(false)
+            })
     }
 
     //If survey only user and on survey closed, next phase is completed
@@ -256,8 +256,9 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
         setLoading(true)
         const completedPhaseId = eventPhases.find(e => e.phaseName === EVENT_PHASES.COMPLETED)?.id
         await agent.Event.updatePhase(careerEvent.id, completedPhaseId ?? -1)
-        dispatch(reloadEvents())
-        setLoading(false)
+            .then(() => dispatch(reloadEvents()))
+            .catch(error => console.log(error))
+            .finally(() => setLoading(false))
     }
 
     const isSchedulePhaseNext = () => {
@@ -322,9 +323,12 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
         }
 
         await agent.Event.updatePhase(careerEvent.id, eventPhaseId)
-        dispatch(reloadEvents())
-        setLoading(false)
-        setConfirmPreviousPhase(false)
+            .then(() => dispatch(reloadEvents()))
+            .catch(error => console.log(error))
+            .finally(() => {
+                setLoading(false)
+                setConfirmPreviousPhase(false)
+            })
     }
 
     const menuItemSx = {
@@ -547,6 +551,15 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
                                             {careerEvent.description}
                                         </Paper>
                                     }
+                                </Grid>
+                            </Grid>
+
+                            <Grid item xs={12} display='flex' justifyContent='center'>
+                                <Grid item xs={6}>
+                                    <Typography align='center'>Session Count: <strong>{careerEvent.sessionCount}</strong></Typography>
+                                </Grid>
+                                <Grid item xs={6}>
+                                    <Typography align='center'>Alternate Choices: <strong>{careerEvent.alternateChoices}</strong></Typography>
                                 </Grid>
                             </Grid>
 
