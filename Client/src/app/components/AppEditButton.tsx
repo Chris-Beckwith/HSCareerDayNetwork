@@ -12,6 +12,7 @@ export default function AppEditButton(props: Props) {
                 size="small"
                 disabled={props.disabled}
                 onClick={props.onClick}
+                sx={{ my: -1 }}
             >
                 <Edit fontSize="small" />
             </IconButton>

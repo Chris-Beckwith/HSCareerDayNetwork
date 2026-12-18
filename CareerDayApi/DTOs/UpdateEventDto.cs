@@ -21,6 +21,8 @@ namespace CareerDayApi.DTOs
 
         [Required]
         public EventPhase EventPhase { get; set; }
+        public int SessionCount { get; set; }
+        public int AlternateChoices { get; set; }
         public List<Speaker> Speakers { get; set; }
         public List<Career> Careers { get; set; }
     }

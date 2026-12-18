@@ -29,6 +29,24 @@ namespace CareerDayApi.Controllers
             if (user == null || !await _userManager.CheckPasswordAsync(user, loginDto.Password))
                 return Unauthorized();
 
+            //Check license
+            var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+
+            if (!isAdmin)
+            {
+                if (user.LicenseId.HasValue)
+                {
+                    var license = await _context.Licenses.AsNoTracking().FirstOrDefaultAsync(l => l.Id == user.LicenseId);
+
+                    if (license == null 
+                        || license.Status != LicenseStatus.Active
+                        || license.ExpirationDate < DateOnly.FromDateTime(DateTime.UtcNow) )
+                    {
+                        return BadRequest(new ProblemDetails { Title = "No active license, if you believe this is an error please use Contact Us form" });
+                    }
+                }
+            }
+
             var loginUser = new UserDto
             {
                 Email = user.Email,

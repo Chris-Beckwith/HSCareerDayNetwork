@@ -8,6 +8,7 @@ import { User } from "./user"
 
 export interface License {
     id: number
+    inviteEmail: string
     users: User[]
     events: CareerEvent[]
     schools: School[]

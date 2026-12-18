@@ -1,11 +1,11 @@
-import { AppBar, Box, Button, Fade, IconButton, List, ListItem, Menu, MenuItem, Toolbar, useMediaQuery, useTheme } from "@mui/material";
+import { AppBar, Box, Button, Fade, IconButton, List, ListItem, Menu, MenuItem, Toolbar, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAppSelector } from "../store/configureStore";
 import SignedInMenu from "./SignedInMenu";
 import { DarkMode, LightMode } from "@mui/icons-material";
 import MenuIcon from '@mui/icons-material/Menu';
 import { useState } from "react";
-import { ADMIN_FULL_SURVEY_ROLES } from "../util/permissions";
+import { ADMIN_FULL_SURVEY_ROLES, SCHOOL_USER_ROLE } from "../util/permissions";
 
 const midLinks = [
     { title: 'Events', path: '/' },
@@ -16,7 +16,7 @@ const midLinks = [
 
 const midLinksNoUser = [
     { title: 'About Product', path: '/about' },
-    { title: 'License Inquiry', path: '/inquiry' }
+    { title: 'Contact Us', path: '/contact' }
 ]
 
 const rightLinks = [
@@ -59,7 +59,8 @@ export default function Header({ darkMode, handleThemeChange }: Props) {
             case '/schoolAdmins': return 'School Admins'
             case '/register' : return 'Register'
             case '/about' : return 'About Product'
-            case '/inquery' : return 'License Inquiry'
+            case '/contact' : return 'Contact Us'
+            case '/licensing': return 'Licenses'
         }
     }
 
@@ -80,42 +81,48 @@ export default function Header({ darkMode, handleThemeChange }: Props) {
                         style= {{ height: isTablet ? isMobile ? 70 : 90 : 110, marginTop: 5, marginBottom: 5 }} />
                 </Box>
                 {isMobile ? (
-                    <Box>
-                        <Button
-                            onClick={handleClick}
-                            sx={{typography: 'h6', color: 'text.secondary', '&:hover': { backgroundColor: '#757575' } }}
-                        >
-                            <MenuIcon sx={{ mr: .5 }}/>
-                            {currentLink?.title || handlePathTransform(location.pathname)}
-                        </Button>
-                        <Menu anchorEl={anchorEl} open={open} onClose={handleClose} TransitionComponent={Fade}>
-                            {user?.roles?.some(role => ADMIN_FULL_SURVEY_ROLES.includes(role)) ? (
-                                midLinks.map(({ title, path }) => (
-                                    title != currentLink?.title &&
-                                    <MenuItem key={path}
-                                        onClick={() => {
-                                            navigate(path);
-                                            handleClose();
-                                        }}
-                                    >
-                                        {title}
-                                    </MenuItem>
-                                ))
-                            ) : (
-                                midLinksNoUser.map(({ title, path }) => (
-                                    title != currentLink?.title &&
-                                    <MenuItem key={path}
-                                        onClick={() => {
-                                            navigate(path);
-                                            handleClose();
-                                        }}
-                                    >
-                                        {title}
-                                    </MenuItem>
-                                ))
-                            )}
-                        </Menu>
-                    </Box>
+                    user?.roles?.some(role => role === SCHOOL_USER_ROLE) ? (
+                        <Typography variant="body1" textAlign="center" mx={4}>
+                            National High School Career Day Network
+                        </Typography>
+                    ) : (
+                        <Box>
+                            <Button
+                                onClick={handleClick}
+                                sx={{typography: 'h6', color: 'text.secondary', '&:hover': { backgroundColor: '#757575' } }}
+                            >
+                                <MenuIcon sx={{ mr: .5 }}/>
+                                {currentLink?.title || handlePathTransform(location.pathname)}
+                            </Button>
+                            <Menu anchorEl={anchorEl} open={open} onClose={handleClose} TransitionComponent={Fade}>
+                                {user?.roles?.some(role => ADMIN_FULL_SURVEY_ROLES.includes(role)) ? (
+                                    midLinks.map(({ title, path }) => (
+                                        title != currentLink?.title &&
+                                        <MenuItem key={path}
+                                            onClick={() => {
+                                                navigate(path);
+                                                handleClose();
+                                            }}
+                                        >
+                                            {title}
+                                        </MenuItem>
+                                    ))
+                                ) : (
+                                    midLinksNoUser.map(({ title, path }) => (
+                                        title != currentLink?.title &&
+                                        <MenuItem key={path}
+                                            onClick={() => {
+                                                navigate(path);
+                                                handleClose();
+                                            }}
+                                        >
+                                            {title}
+                                        </MenuItem>
+                                    ))
+                                )}
+                            </Menu>
+                        </Box>
+                    )
                 ) : (
                     (user?.roles?.some(role => ADMIN_FULL_SURVEY_ROLES.includes(role)) ? (
                         <List sx={{ display: 'flex', justifyContent: 'center', flex: 1 }}>
@@ -127,11 +134,17 @@ export default function Header({ darkMode, handleThemeChange }: Props) {
                         </List>
                     ) : (
                         <List sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
-                            {midLinksNoUser.map(({ title, path }) => (
-                                <ListItem key={path} component={NavLink} to={path} sx={{...navStyles, width: 'auto'}}>
-                                    {title.toUpperCase()}
-                                </ListItem>
-                            ))}
+                            {user?.roles?.some(role => role === SCHOOL_USER_ROLE) ? (
+                                <Typography variant={isTablet ? "h6" : "h5"} ml={2}>
+                                    National High School Career Day Network
+                                </Typography>
+                            ) : (
+                                midLinksNoUser.map(({ title, path }) => (
+                                    <ListItem key={path} component={NavLink} to={path} sx={{...navStyles, width: 'auto'}}>
+                                        {title.toUpperCase()}
+                                    </ListItem>
+                                ))
+                            )}
                         </List>
                     ))
                 )}

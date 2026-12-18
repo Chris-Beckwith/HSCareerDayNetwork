@@ -15,6 +15,11 @@ export default function PhoneEmail({ control }: Props) {
         control,
         name: "phoneNumbers"
     })
+
+    const phoneNumberTypeItems = PHONE_NUMBER_TYPE.map((label, index) => ({
+        value: index,
+        label: label
+    }))
     
     const isMobile = useMediaQuery(useTheme().breakpoints.down('sm'))
 
@@ -27,7 +32,7 @@ export default function PhoneEmail({ control }: Props) {
                             <AppSelectList
                                 control={control}
                                 name={`phoneNumbers.${index}.type`}
-                                items={PHONE_NUMBER_TYPE} label={"Type"}
+                                items={phoneNumberTypeItems} label={"Type"}
                             />
                         </Grid>
 

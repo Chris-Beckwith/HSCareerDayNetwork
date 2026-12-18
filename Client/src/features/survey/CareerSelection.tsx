@@ -5,9 +5,12 @@ import CareerCard from '../careers/CareerCard';
 import { toast } from 'react-toastify';
 import { ArrowBack } from '@mui/icons-material';
 import { blue, deepOrange } from '@mui/material/colors';
+import { numberToText } from '../../app/util/util';
 
 interface Props {
-    careers: Career[] | undefined
+    careers: Career[]
+    primaryChoices: number
+    alternateChoices: number
     primaryCareers: Career[]
     hiddenCategories: string[]
     setHiddenCategories: Dispatch<SetStateAction<string[]>>
@@ -16,7 +19,8 @@ interface Props {
     updateSelectedCareer: (career: Career, isPrimary: boolean, isAdd: boolean) => void
 }
 
-export default function CareerSelection({ careers, primaryCareers, hiddenCategories, setHiddenCategories, 
+export default function CareerSelection({ careers, primaryChoices, alternateChoices,
+        primaryCareers, hiddenCategories, setHiddenCategories, 
         alternateCareers, onPrimaryCareers, updateSelectedCareer }: Props) {
     const [categories, setCategories] = useState<string[]>([])
     const theme = useTheme()
@@ -76,8 +80,8 @@ export default function CareerSelection({ careers, primaryCareers, hiddenCategor
         const isSelected = onPrimaryCareers 
             ? primaryCareers.some(c => c.id === career.id)
             : alternateCareers.some(c => c.id === career.id)
-        if ( !isSelected && ((onPrimaryCareers && primaryCareers.length === 3)
-            || (!onPrimaryCareers && alternateCareers.length === 2)) ) {
+        if ( !isSelected && ((onPrimaryCareers && primaryCareers.length === primaryChoices)
+            || (!onPrimaryCareers && alternateCareers.length === alternateChoices)) ) {
             return toast.error("You are at the maximum selections, please remove one to select another")
         }
         updateSelectedCareer(career, onPrimaryCareers, !isSelected)
@@ -90,8 +94,9 @@ export default function CareerSelection({ careers, primaryCareers, hiddenCategor
                     {onPrimaryCareers ? "Primary Career Choices" : "Alternate Career Choices"}
             </Typography>
             <Typography variant='body1' align='center'>
-                {onPrimaryCareers ? "Please select three (3) primary career choices you wish to learn about."
-                    : "Please select two (2) alternate career choices as a backup"}
+                {onPrimaryCareers 
+                    ? `Please select ${numberToText(primaryChoices)} (${primaryChoices}) primary career choices you wish to learn about.`
+                    : `Please select ${numberToText(alternateChoices)} (${alternateChoices}) alternate career choices as a backup`}
             </Typography>
             
             <Typography variant='body1' sx={{ display: showHelperText && isMobile ? 'flex' : 'none', alignItems: "center", textAlign: 'center', mt: 2 }}>

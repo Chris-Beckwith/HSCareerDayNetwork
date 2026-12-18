@@ -191,7 +191,7 @@ namespace CareerDayApi.Services
          *    [ s1 ] [ s2 ]
          *    [ s3 ] [ s4 ]
          */
-        public async Task<MemoryStream> StudentScheduleToExcel(string title,
+        public async Task<MemoryStream> StudentScheduleToExcel(string title, int sessionCount,
             List<Student> students, string worksheetName)
         {
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
@@ -211,11 +211,10 @@ namespace CareerDayApi.Services
             // r = number of rows in schedule (std = 9). 1 title + 2 info + 1 header + # sessions + 2 cut line
             // n = number of schedules above
             // pushWidth = 8;  number of columns: 6 columns + 2 cut line
-            var numOfSessions = students.Max(s => s.Sessions.Count);
             const int titleRows = 1;
             const int infoRows = 3;
             const int cutLineRows = 2;
-            int r = titleRows + infoRows + numOfSessions + cutLineRows;
+            int r = titleRows + infoRows + sessionCount + cutLineRows;
             int pushWidth = 8;
             int rowHeight = 30; // std row height
             int horizontalCutLineHeight = 13; // std cut line height (two rows)
@@ -223,9 +222,9 @@ namespace CareerDayApi.Services
             //Sort student list by: Teacher, HomeroomNumber, Grade, etc
             var sortedStudent = students.OrderBy(s => s.HomeroomTeacher).ToList();
 
-            if (numOfSessions > 3)
+            if (sessionCount > 3)
             {
-                rowHeight = titleRows + infoRows + numOfSessions / 260;
+                rowHeight = 235 / (titleRows + infoRows + sessionCount);
                 horizontalCutLineHeight = 3;
             }
 
@@ -316,7 +315,7 @@ namespace CareerDayApi.Services
                     subjectCell.Value = sessions[i].Subject.Name;
                 }
 
-                worksheet.Rows[5+n*r+numOfSessions, 5+n*r+numOfSessions+1].Height = horizontalCutLineHeight;
+                worksheet.Rows[5+n*r+sessionCount, 5+n*r+sessionCount+1].Height = horizontalCutLineHeight;
             }
 
             //n, Number of schedules above current schedule
@@ -357,7 +356,7 @@ namespace CareerDayApi.Services
             return stream;
         }
 
-        public async Task<MemoryStream> SpeakerScheduleToExcel(string title,
+        public async Task<MemoryStream> SpeakerScheduleToExcel(string title, int sessionCount,
             List<Speaker> speakers, string worksheetName)
         {
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
@@ -378,7 +377,6 @@ namespace CareerDayApi.Services
             // Speaker Name
             // Headers
             // List of Sessions, Rooms, Teacher, Subject, number of students enrolled.
-            var numOfSessions = speakers.Max(s => s.Sessions.Count);
 
             // Probably need to recalculate and/or adjust the width/height
             int rowHeight = 30;
@@ -388,7 +386,7 @@ namespace CareerDayApi.Services
             const int titleRows = 1;
             const int infoRows = 2; // Name and headers
             const int cutLineRows = 2;
-            int r = titleRows + infoRows + numOfSessions + cutLineRows;
+            int r = titleRows + infoRows + sessionCount + cutLineRows;
 
             worksheet.Cells.Style.Font.Size = 10;
             worksheet.Cells.Style.WrapText = true;
@@ -470,7 +468,7 @@ namespace CareerDayApi.Services
                     subjectCell.Value = sessions[i].Subject.Name;
                 }
 
-                worksheet.Rows[4+n*r+numOfSessions, 4+n*r+numOfSessions+1].Height = horizontalCutLineHeight;
+                worksheet.Rows[4+n*r+sessionCount, 4+n*r+sessionCount+1].Height = horizontalCutLineHeight;
             }
 
             //n, number of schedules above current schedule

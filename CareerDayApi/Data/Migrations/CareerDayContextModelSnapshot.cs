@@ -140,6 +140,11 @@ namespace CareerDayApi.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AlternateChoices")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(2);
+
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
@@ -169,6 +174,11 @@ namespace CareerDayApi.Data.Migrations
 
                     b.Property<int>("SchoolId")
                         .HasColumnType("integer");
+
+                    b.Property<int>("SessionCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(3);
 
                     b.Property<int>("SurveyCompletePercent")
                         .HasColumnType("integer");
@@ -210,6 +220,9 @@ namespace CareerDayApi.Data.Migrations
 
                     b.Property<DateOnly?>("ExpirationDate")
                         .HasColumnType("date");
+
+                    b.Property<string>("InviteEmail")
+                        .HasColumnType("text");
 
                     b.Property<int?>("MaxEvents")
                         .HasColumnType("integer");

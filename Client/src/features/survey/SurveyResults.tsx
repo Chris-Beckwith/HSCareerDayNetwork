@@ -98,7 +98,9 @@ export default function SurveyResults({ event, back, schoolUser }: Props) {
 
             <Grid container item xs={12} display='flex' justifyContent='center' position='relative' alignItems='center'>
                 {schoolUser ?
-                    <AppButton variant="contained" color="inherit" onClick={back}>View Students</AppButton>
+                    <AppButton sx={{ position: 'absolute', left: 10, top: 10 }} variant="contained" color="inherit" onClick={back}>
+                        View Students
+                    </AppButton>
                 :
                     <AppBackButton onClick={back}  />
                 }

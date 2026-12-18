@@ -8,13 +8,13 @@ import { blue } from "@mui/material/colors";
 interface Props {
     placementStudent: UnplacedStudent | undefined
     sessions: Session[]
-    unplacedStudents: UnplacedStudent[]
     scheduleParams: ScheduleParams | undefined
     open: boolean
+    onPlace: (session: Session | undefined) => void
     handleClose: () => void
 }
 
-export default function PlacementDialog({ placementStudent, sessions, unplacedStudents, scheduleParams, open, handleClose }: Props) {
+export default function PlacementDialog({ placementStudent, sessions, scheduleParams, open, onPlace, handleClose }: Props) {
     const [placementSessions, setPlacementSessions] = useState<Session[]>([])
     const [placedSessions, setPlacedSessions] = useState<Session[]>([])
     const [noAltMatch, setNoAltMatch] = useState(false)
@@ -61,15 +61,8 @@ export default function PlacementDialog({ placementStudent, sessions, unplacedSt
         handleClose()
     }
 
-    const onPlace = () => {
-        if (placementStudent && selectedSession) {
-            selectedSession.students.push(placementStudent.student)
-            let index = unplacedStudents.findIndex(u => u.student.id === placementStudent.student.id)
-            while (index !== -1) {
-                unplacedStudents.splice(index, 1)
-                index = unplacedStudents.findIndex(u => u.student.id === placementStudent.student.id)
-            }
-        }
+    const handleOnClick = () => {
+        onPlace(selectedSession)
         onClose()
     }
 
@@ -138,7 +131,7 @@ export default function PlacementDialog({ placementStudent, sessions, unplacedSt
             </DialogContent>
 
             <DialogActions>
-                <Button disabled={selectedSession === undefined} onClick={onPlace}>Place</Button>
+                <Button disabled={selectedSession === undefined} onClick={handleOnClick}>Place</Button>
                 <Button onClick={onClose}>Cancel</Button>
             </DialogActions>
         </Dialog>
