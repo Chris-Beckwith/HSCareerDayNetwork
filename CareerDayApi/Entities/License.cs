@@ -3,6 +3,7 @@ namespace CareerDayApi.Entities
     public class License
     {
         public int Id { get; set; }
+        public string InviteEmail { get; set; }
         public LicenseType Type { get; set; } // Full, SurveyOnly
         public LicenseStatus Status { get; set; } // Active, Expired, Cancelled
         public DateTime StartDate { get; set; }
@@ -25,6 +26,7 @@ namespace CareerDayApi.Entities
 
     public enum LicenseStatus
     {
+        Unregistered,
         Active,
         Expired,
         Cancelled

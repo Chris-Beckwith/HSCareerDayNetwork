@@ -1,8 +1,7 @@
 namespace CareerDayApi.DTOs
 {
-    public class CreateLicenseInviteDto
+    public class LicenseIdDto
     {
         public int LicenseId { get; set; }
-        public string Email { get; set; }
     }
 }

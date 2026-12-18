@@ -24,18 +24,21 @@ namespace CareerDayApi.Controllers
 
         private readonly string _licenseRegistrationUrl = "registration/";
 
+        /**
+         * Pulls all licenses for display on the front end
+         */
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<ActionResult<PagedList<License>>> GetLicenses([FromQuery] LicenseParams licenseParams)
         {
             //Not including everything, can add later or call different endpoint..
             var query = _context.Licenses
-                .Search(licenseParams.SearchTerm)
                 .Include(l => l.Users)
                 .Include(l => l.Events).ThenInclude(e => e.School)
                 .Include(l => l.Schools).ThenInclude(s => s.Address)
                 .Include(l => l.Careers)
-                .Include(l => l.Speakers);
+                .Include(l => l.Speakers)
+                .Search(licenseParams.SearchTerm);
 
             var licenses = await PagedList<License>.ToPagedList(query,
                 licenseParams.PageNumber, licenseParams.PageSize);
@@ -45,6 +48,9 @@ namespace CareerDayApi.Controllers
             return licenses;
         }
 
+        /**
+         * Allows unregistered user to pull license invite for registering their license
+         */
         [AllowAnonymous]
         [HttpGet("licenseInvite/{hashToken}")]
         public async Task<ActionResult<LicenseInvitationDto>> LicenseInvite(string hashToken)
@@ -77,15 +83,17 @@ namespace CareerDayApi.Controllers
         {
             //Check for existing user with email
             var userExists = await _context.Users.AnyAsync(u => u.Email == createLicenseDto.Email);
-            if (userExists)
+            var unregisteredUserExists = await _context.Licenses.AnyAsync(i => i.InviteEmail == createLicenseDto.Email);
+            if (userExists || unregisteredUserExists)
             {
-                return BadRequest(new ProblemDetails { Title = "User email already exists" });
+                return BadRequest(new ProblemDetails { Title = "User email already assigned to a License" });
             }
 
             var license = new License
             {
                 Type = createLicenseDto.Type,
-                Status = LicenseStatus.Active,
+                InviteEmail = createLicenseDto.Email,
+                Status = LicenseStatus.Unregistered,
                 StartDate = DateTime.UtcNow,
                 ExpirationDate = createLicenseDto.ExpirationDate,
                 MaxSchools = createLicenseDto.MaxSchools,
@@ -138,22 +146,50 @@ namespace CareerDayApi.Controllers
         }
 
         /**
-        * Admin creates additional invites for a license
+         * Admin updates license, deactivate, switch license type, max schools/events
+         */
+        [Authorize(Roles = "Admin")]
+        [HttpPut]
+        public async Task<ActionResult<License>> UpdateLicense([FromForm]UpdateLicenseDto updateLicenseDto)
+        {
+            var license = await _context.Licenses
+                .Include(l => l.Users)
+                .FirstOrDefaultAsync(l => l.Id == updateLicenseDto.LicenseId);
+            if (license == null) return NotFound(new ProblemDetails { Title = "License not found" });
+
+            license.Type = updateLicenseDto.Type;
+            license.MaxSchools = updateLicenseDto.MaxSchools;
+            license.MaxEvents = updateLicenseDto.MaxEvents;
+            license.Status = updateLicenseDto.Status;
+
+            var licenseUpdateResult = await _context.SaveChangesAsync() > 0;
+
+            if (!licenseUpdateResult)
+            {
+                _logger.LogError("Problem updating license for email: {email}", license.InviteEmail);
+                return BadRequest(new ProblemDetails { Title = "Problem updating license" });
+            }
+
+            return Ok(license);
+        }
+
+        /**
+        * Admin resends invite for a license by expiring old and creating new
         */
         [Authorize(Roles = "Admin")]
         [HttpPost("inviteOnly")]
-        public async Task<ActionResult> CreateLicenseInvitation([FromForm]CreateLicenseInviteDto createLicenseInviteDto)
+        public async Task<ActionResult> CreateLicenseInvitation(LicenseIdDto licenseIdDto)
         {
-            var license = await _context.Licenses.FindAsync(createLicenseInviteDto.LicenseId);
+            var license = await _context.Licenses.FindAsync(licenseIdDto.LicenseId);
 
             if (license == null) return NotFound(new ProblemDetails { Title = "License not found" });
-            if (license.Status != LicenseStatus.Active)
-                return BadRequest(new ProblemDetails { Title = "License not active" });
+            if (license.Status != LicenseStatus.Unregistered)
+                return BadRequest(new ProblemDetails { Title = "License is already registered" });
 
             //expire existing license invites
             var existingInvites = await _context.LicenseInvitations
                 .Where(i => i.LicenseId == license.Id 
-                    && i.Email == createLicenseInviteDto.Email 
+                    && i.Email == license.InviteEmail
                     && i.UsedAt == null)
                 .ToListAsync();
 
@@ -165,7 +201,7 @@ namespace CareerDayApi.Controllers
             var invitation = new LicenseInvitation
             {
                 LicenseId = license.Id,
-                Email = createLicenseInviteDto.Email,
+                Email = license.InviteEmail,
                 TokenHash = HashToken(token),
                 CreatedAt = DateTime.UtcNow,
                 ExpirationDate = DateTime.UtcNow.AddDays(2)
@@ -176,18 +212,30 @@ namespace CareerDayApi.Controllers
 
             if (!inviteResult)
             {
-                _logger.LogError("Problem creating invite for email: {email}", createLicenseInviteDto.Email);
+                _logger.LogError("Problem creating invite for email: {email}", license.InviteEmail);
                 return BadRequest(new ProblemDetails { Title = "Failed to create the invite" });
             }
 
             //Send email
-            var registrationUrl = _licenseRegistrationUrl + token;
+            var registrationUrl = _config["HostName"] + _licenseRegistrationUrl + token;
             var emailResponse = await _emailService
                 .SendLicenseInvitation(invitation.Email, registrationUrl, license.Type, invitation.ExpirationDate);
+
+            if (!emailResponse.Successful)
+            {
+                _logger.LogError("Failed to send license invitation to {email}: {Errors}",
+                    invitation.Email,
+                    string.Join(", ", emailResponse.ErrorMessages));
+                //Need to build resend email batch job
+                return BadRequest(new ProblemDetails { Title = "Failed to send invite email" });
+            }
 
             return StatusCode(201);
         }
 
+        /**
+         * Allows user to register an unregistered license
+         */
         [AllowAnonymous]
         [HttpPost("registerLicenseUserFromInvite")]
         public async Task<ActionResult> RegisterLicenseUserFromInvite([FromForm]RegisterLicenseUserDto registerLicenseUserDto)
@@ -205,8 +253,8 @@ namespace CareerDayApi.Controllers
             if (invitation.UsedAt != null || invitation.ExpirationDate < DateTime.UtcNow)
                 return BadRequest(new ProblemDetails { Title = "Invitation no longer valid" });
 
-            if (invitation.License.Status != LicenseStatus.Active)
-                return BadRequest(new ProblemDetails { Title = "License no longer active" });
+            if (invitation.License.Status != LicenseStatus.Unregistered)
+                return BadRequest(new ProblemDetails { Title = "License has already been registered" });
 
             //Register User
             var user = new User
@@ -258,7 +306,46 @@ namespace CareerDayApi.Controllers
                 _logger.LogError("Invitation failed to mark as used: {invite}", invitation.Id);
             }
 
+            //Update License Status to Active
+            var license = await _context.Licenses.FirstOrDefaultAsync(i => i.Id == invitation.LicenseId);
+            license.Status = LicenseStatus.Active;
+            var licenseUpdated = await _context.SaveChangesAsync() > 0;
+
+            if (!licenseUpdated)
+            {
+                _logger.LogError("License failed to update to active status: {licenseId}", license.Id);
+            }
+
             return StatusCode(201);
+        }
+
+        /**
+         * Update expiration date, add one year, or set to one year from today
+         */
+        [Authorize(Roles = "Admin")]
+        [HttpPut("renew")]
+        public async Task<ActionResult<License>> RenewLicense(LicenseIdDto licenseIdDto)
+        {
+            var license = await _context.Licenses.FirstOrDefaultAsync(l => l.Id == licenseIdDto.LicenseId);
+            if (license == null) return NotFound(new ProblemDetails { Title = "License not found" });
+
+            //If expiration date not past, add one year to expiration date, otherwise add one year to today.
+            license.ExpirationDate = license.ExpirationDate > DateOnly.FromDateTime(DateTime.Today)
+                ? license.ExpirationDate.Value.AddYears(1)
+                : DateOnly.FromDateTime(DateTime.Today).AddYears(1);
+            
+            //Update Max Schools/Events TODO
+            license.MaxSchools++;
+            license.MaxEvents++;
+
+            var licenseUpdateResult = await _context.SaveChangesAsync() > 0;
+            if (!licenseUpdateResult)
+            {
+                _logger.LogError("Problem updating license expiration date for email: {email}", license.InviteEmail);
+                return BadRequest(new ProblemDetails { Title = "Problem updating license" });
+            }
+
+            return Ok(license);
         }
 
         private static string HashToken(string token)

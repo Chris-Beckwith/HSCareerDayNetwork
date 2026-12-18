@@ -92,14 +92,17 @@ export function getLicenseTypeText(type: number) {
     switch(type) {
         case LicenseType.Full: return "Full License"
         case LicenseType.SurveyOnly: return "Survey Only"
+        default: return ''
     }
 }
 
 export function getLicenseStatusText(status: number) {
     switch(status) {
+        case LicenseStatus.Unregistered: return "Unregistered"
         case LicenseStatus.Active: return "Active"
         case LicenseStatus.Expired: return "Expired"
         case LicenseStatus.Cancelled: return "Cancelled"
+        default: return ''
     }
 }
 
@@ -122,4 +125,9 @@ export function handleApiErrors(errors: any, setError: UseFormSetError<FieldValu
             }
         });
     }
+}
+
+export function numberToText(number: number) {
+    const numbers = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+    return numbers[number - 1]
 }

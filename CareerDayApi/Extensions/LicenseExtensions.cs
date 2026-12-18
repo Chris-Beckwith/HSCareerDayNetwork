@@ -10,7 +10,8 @@ namespace CareerDayApi.Extensions
 
             var lowerCaseSearchTerm = searchTerm.Trim().ToLower();
 
-            return query.Where(l => l.Users.Any(u => u.Email == searchTerm));
+            return query.Where(l => l.Users.Any(u => 
+                u.Email != null && u.Email.ToLower().Contains(lowerCaseSearchTerm)));
         }
     }
 }

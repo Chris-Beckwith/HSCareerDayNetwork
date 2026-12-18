@@ -43,7 +43,6 @@ export default function LicenseRegistration() {
         if (inviteToken) {
             agent.License.licenseInvite(inviteToken)
                 .then(response => {
-                    console.log("response: ", response)
                     setLicenseInvite(response)
                     reset({username: response.email})
                 })

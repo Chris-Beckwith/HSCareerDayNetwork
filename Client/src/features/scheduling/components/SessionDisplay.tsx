@@ -1,4 +1,4 @@
-import { Grid, Typography, Paper, useTheme, Tooltip } from "@mui/material";
+import { Typography, Paper, useTheme, Tooltip, Box } from "@mui/material";
 import { Session } from "../../../app/models/session";
 import { Career } from "../../../app/models/career";
 import { ScheduleParams } from "../../../app/models/scheduleParams";
@@ -36,17 +36,16 @@ export default function SessionDisplay({title, selectedSessions, handleSelectSes
     }
     
     return (
-        <Grid container item xs={12} columnSpacing={2}>
-            <Grid item xs={12} mt={2}>
-                <Typography><strong>{title}</strong></Typography>
-            </Grid>
-            {periods.map(period => (
-                <Grid key={period} container item xs={4}>
-                    {sessions.sort((a, b) => a.period - b.period).filter(s => s.period === period).map(s => (
-                        <Grid key={s.id} container item xs={12} sx={{ alignItems: 'flex-start' }}>
-                            <Paper elevation={8} 
+        <Box width='100%'>
+            <Typography mt={2}><strong>{title}</strong></Typography>
+
+            <Box display='flex' gap={2} alignItems='flex-start' sx={{ width: '100%', overflowX: 'auto', pb: 1 }}>
+                {periods.map(period => (
+                    <Box key={period} sx={{ flex: 1, minWidth: 120 }}>
+                        {sessions.sort((a, b) => a.period - b.period).filter(s => s.period === period).map(s => (
+                            <Paper key={s.id} elevation={8}
                                 onClick={!scheduleParams || s.students.length < scheduleParams.maxClassSize ? () => handleSelectSession(s) : undefined}
-                                sx={{ my: 1, p: 1, width: '100%', position: 'relative', fontSize: DEFAULT_FONT_SIZE,
+                                sx={{ my: 1, p: 1, width: '100%', boxSizing: 'border-box', position: 'relative', fontSize: DEFAULT_FONT_SIZE,
                                     bgcolor: getBgColor(s),
                                     cursor: !scheduleParams || s.students.length < scheduleParams.maxClassSize
                                         ? 'pointer'
@@ -55,24 +54,26 @@ export default function SessionDisplay({title, selectedSessions, handleSelectSes
                                 }}
                             >
                                 <Typography variant="subtitle2" sx={{ position: 'absolute', top: 1, left: 4 }}>{period}</Typography>
-                                <Grid item xs={12} sx={{ pl: 1 }}>
+
+                                <Box pl={1}>
                                     <Tooltip title={s.subject.name}>
                                         <Typography color={
                                             selectedSessions.some(ss => ss.id === s.id) ? "default" :
                                             isAlt || alternateCareers?.some(ac => ac.id === s.subject.id) ? "warning.dark" : "primary.dark"
-                                        } 
-                                        sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: DEFAULT_FONT_SIZE }}
+                                        }
+                                            sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: DEFAULT_FONT_SIZE }}
                                         >
-                                                <strong>{s.subject.name}</strong>
+                                            <strong>{s.subject.name}</strong>
                                         </Typography>
                                     </Tooltip>
+
                                     <Typography sx={{ fontSize: DEFAULT_FONT_SIZE }}>Students #: {s.students.length}</Typography>
-                                </Grid>
+                                </Box>
                             </Paper>
-                        </Grid>
-                    ))}
-                </Grid>
-            ))}
-        </Grid>
+                        ))}
+                    </Box>
+                ))}
+            </Box>
+        </Box>
     )
 }

@@ -38,4 +38,12 @@
       SkipUnchangedFiles="true" />
   </Target>
 
+  <Target Name="CopyEmailTemplatesToOutput" AfterTargets="Build">
+    <ItemGroup>
+        <EmailTemplateFiles Include="$(MSBuildProjectDirectory)\EmailTemplates\**\*.cshtml" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(EmailTemplateFiles)" DestinationFiles="@(EmailTemplateFiles->'$(OutDir)EmailTemplates\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

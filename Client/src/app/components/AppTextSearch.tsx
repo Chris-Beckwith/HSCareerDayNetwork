@@ -51,7 +51,7 @@ export default function AppTextSearch({ label, stateSearchTerm, setParams, isSma
                 '& .MuiInputBase-input': {
                     fontSize: DEFAULT_FONT_SIZE
                 },
-                ...(isMobile && {
+                ...((isMobile || isTablet) && {
                     '& .MuiInputLabel-root': {
                         transform: 'translate(14px, 7px) scale(1)',
                     },

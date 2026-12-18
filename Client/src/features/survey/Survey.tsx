@@ -82,21 +82,24 @@ export default function Survey() {
     },[activeStep, onPrimaryCareers])
 
     const getStepContent = (step: number) => {
-        switch (step) {
-            case 0:
-                return <EnterStudentId error={error} />
-            case 1:
-                return <InfoVerification student={student} />
-            case 2:
-                return <CareerSelection careers={event?.careers}
-                    updateSelectedCareer={updateSelectedCareer} onPrimaryCareers={onPrimaryCareers}
-                    hiddenCategories={hiddenCategories} setHiddenCategories={setHiddenCategories}
-                    primaryCareers={primaryCareers} alternateCareers={alternateCareers} />
-            case 3:
-                return <ReviewAndSubmit student={student}
-                    primaryCareers={primaryCareers} alternateCareers={alternateCareers} />
-            default:
-                throw new Error('Unknown step')
+        if (event) {
+            switch (step) {
+                case 0:
+                    return <EnterStudentId error={error} />
+                case 1:
+                    return <InfoVerification student={student} />
+                case 2:
+                    return <CareerSelection careers={event.careers} 
+                        primaryChoices={event.sessionCount} alternateChoices={event.alternateChoices}
+                        updateSelectedCareer={updateSelectedCareer} onPrimaryCareers={onPrimaryCareers}
+                        hiddenCategories={hiddenCategories} setHiddenCategories={setHiddenCategories}
+                        primaryCareers={primaryCareers} alternateCareers={alternateCareers} />
+                case 3:
+                    return <ReviewAndSubmit student={student}
+                        primaryCareers={primaryCareers} alternateCareers={alternateCareers} />
+                default:
+                    throw new Error('Unknown step')
+            }
         }
     }
 
@@ -152,13 +155,13 @@ export default function Survey() {
             } else if (activeStep === 1) {  //Verify Information
                 setActiveStep(activeStep + 1)
             } else if (activeStep === 2) {  //Select Careers
-                if (onPrimaryCareers && primaryCareers.length !== 3) {
+                if (onPrimaryCareers && primaryCareers.length !== event.sessionCount) {
                     setLoadingStep(false)
-                    return toast.error("Please select 3 primary careers")
+                    return toast.error(`Please select ${event.sessionCount} primary careers`)
                 }
-                if (!onPrimaryCareers && alternateCareers.length !== 2) {
+                if (!onPrimaryCareers && alternateCareers.length !== event.alternateChoices) {
                     setLoadingStep(false)
-                    return toast.error("Please select 2 alternate careers")
+                    return toast.error(`Please select ${event.alternateChoices} alternate careers`)
                 }
                 if (onPrimaryCareers) {
                     setOnPrimaryCareers(false)

@@ -1,4 +1,5 @@
-export const emailRegex = /^\w+[\w-.]*@\w+((-\w+)|(\w*))\.[a-z]{2,3}$/
+// export const emailRegex = /^\w+[\w-.]*@\w+((-\w+)|(\w*))\.[a-z]{2,3}$/
+export const emailRegex = /^[\w.+-]+@[\w-]+(\.[\w-]+)*\.[a-zA-Z]{2,}$/;
 
 export const usernameRegex = /^[a-zA-Z0-9\-._@+]+$/
 export const usernameRequirements = "Usernames can only cantain letters, numbers, and the symbols: - . _ @ +"

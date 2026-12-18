@@ -44,7 +44,7 @@ namespace CareerDayApi.Controllers
             if (students.Count == 0) return NotFound();
 
             // Find MAX session count, TODO should be passed as parameter
-            var numOfSessions = students.Max(s => s.Sessions.Count);
+            var numOfSessions = careerEvent.SessionCount;
 
             var headers = new List<string>(){
                 "Student Id",
@@ -125,7 +125,7 @@ namespace CareerDayApi.Controllers
 
             string fileName = $"{careerEvent.Name}_{careerEvent.EventDate.ToString("MM-dd-yyy")}_StudentSchedules.xlsx";
 
-            var stream = await _excelService.StudentScheduleToExcel(careerEvent.Name, students, "Student Schedules");
+            var stream = await _excelService.StudentScheduleToExcel(careerEvent.Name, careerEvent.SessionCount, students, "Student Schedules");
 
             Response.AddExcelHeader(fileName, _excelService.excelMimeType);
             
@@ -234,7 +234,7 @@ namespace CareerDayApi.Controllers
 
             string fileName = $"{careerEvent.Name}_{careerEvent.EventDate.ToString("MM-dd-yyy")}_SpeakerSchedules.xlsx";
 
-            var stream = await _excelService.SpeakerScheduleToExcel(careerEvent.Name, speakers, "Speaker Schedules");
+            var stream = await _excelService.SpeakerScheduleToExcel(careerEvent.Name, careerEvent.SessionCount, speakers, "Speaker Schedules");
 
             Response.AddExcelHeader(fileName, _excelService.excelMimeType);
             
