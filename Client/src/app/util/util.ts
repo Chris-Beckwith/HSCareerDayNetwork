@@ -131,3 +131,11 @@ export function numberToText(number: number) {
     const numbers = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     return numbers[number - 1]
 }
+
+export function handleScrollLoading(e: React.UIEvent<HTMLElement>, hasMore: boolean, status: string, loadMore: () => void) {
+    const list = e.currentTarget
+
+    if (list.scrollTop + list.clientHeight >= list.scrollHeight - 20 && hasMore && status === 'idle') {
+        loadMore()
+    }
+}

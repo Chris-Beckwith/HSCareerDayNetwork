@@ -7,19 +7,18 @@ import { useAppDispatch } from "../../app/store/configureStore";
 import { reloadEvents } from "./careerEventSlice";
 import { eventValidationSchema } from "./eventValidation";
 import { FormControl, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, SelectChangeEvent, Typography, useMediaQuery, useTheme } from "@mui/material";
-import useSchools from "../../app/hooks/useSchools";
 import dayjs, { Dayjs } from 'dayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import AppTextInput from "../../app/components/AppTextInput";
-import LoadingComponent from "../../app/components/LoadingComponent";
-import { normalizeNewline } from "../../app/util/util";
+import { handleScrollLoading, normalizeNewline } from "../../app/util/util";
 import AppLoadingButton from "../../app/components/AppLoadingButton";
 import AppButton from "../../app/components/AppButton";
 import AppBackButton from "../../app/components/AppBackButton";
 import AppSelectList from "../../app/components/AppSelectList";
 import { DEFAULT_FONT_SIZE } from "../../app/util/constants";
+import useSchoolPicker from "../../app/hooks/useSchoolPicker";
 
 interface Props {
     selectedEvent?: CareerEvent
@@ -32,7 +31,7 @@ interface Props {
  */
 export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }: Props) {
     const dispatch = useAppDispatch()
-    const { schools, schoolsLoaded } = useSchools()
+        const { schools, status, hasMore, loadMore } = useSchoolPicker()
     const [date, setDate] = useState<Dayjs | null>(null)
     const [prevSchool, setPrevSchool] = useState<number>()
     const { control, reset, handleSubmit, formState: { isDirty, isSubmitting, errors }, setValue, watch } = useForm({
@@ -47,6 +46,7 @@ export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }:
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
     const isTablet = useMediaQuery(theme.breakpoints.down('md'))
     const sessionCount = watch("sessionCount")
+    const alternateCount = watch("alternateChoices")
 
     const SESSION_COUNTS = useMemo(() =>
         [1,2,3,4,5,6,7,8].map(num => ({
@@ -56,7 +56,7 @@ export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }:
     , [])
 
     useEffect(() => {
-        if (selectedEvent && !isDirty && schoolsLoaded) {
+        if (selectedEvent && !isDirty && status === 'idle') {
             setPrevSchool(selectedEvent.school.id)
             setDate(dayjs(selectedEvent.eventDate))
             const sanitizedEvent = {
@@ -69,12 +69,17 @@ export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }:
                 eventDate: dayjs(selectedEvent.eventDate).toDate()
             })
         }
-    }, [selectedEvent, reset, isDirty, schoolsLoaded, setDate])
+    }, [selectedEvent, reset, isDirty, status, setDate])
 
     const alternateChoices = useMemo(() => {
         return sessionCount === '' ? SESSION_COUNTS
-            : SESSION_COUNTS.filter(num => num.value <= sessionCount)
+            : SESSION_COUNTS.filter(num => num.value < sessionCount)
     }, [SESSION_COUNTS, sessionCount])
+
+    useEffect(() => {
+        if (sessionCount <= alternateCount)
+            setValue("alternateChoices", sessionCount - 1)
+    }, [alternateCount, sessionCount, setValue])
 
     async function handleAddEvent(data: FieldValues) {
         data.eventDate = dayjs(data.eventDate).toISOString()
@@ -103,8 +108,6 @@ export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }:
         setPrevSchool(event.target.value)
         field.onChange(event.target.value)
     }
-    
-    if (!schoolsLoaded) return <LoadingComponent message="Loading..." />
 
     return (
         <>
@@ -137,6 +140,14 @@ export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }:
                                                 {...field}
                                                 label="School"
                                                 value={field.value || ""}
+                                                MenuProps={{
+                                                    slotProps: {
+                                                        paper: { 
+                                                            sx: { maxHeight: 300 },
+                                                            onScroll: (e) => handleScrollLoading(e, hasMore, status, loadMore)
+                                                        }
+                                                    }
+                                                }}
                                                 onChange={(event) => handleSchoolChange(event, field)}
                                                 sx={{
                                                     '& .MuiOutlinedInput-input': {
@@ -151,6 +162,12 @@ export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }:
                                                 {schools?.map((school) => (
                                                     <MenuItem key={school.id} value={school.id}>{school.name}</MenuItem>
                                                 ))}
+                                                
+                                                {status !== 'idle' && (
+                                                    <MenuItem disabled>
+                                                        Loading Events..
+                                                    </MenuItem>
+                                                )}
                                             </Select>
                                         )}
                                     />
