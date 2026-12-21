@@ -8,8 +8,6 @@ import { FieldValues, useForm } from 'react-hook-form';
 import agent from '../../app/api/agent';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import useEvents from '../../app/hooks/useEvents';
-import LoadingComponent from '../../app/components/LoadingComponent';
 import { useEffect, useState } from 'react';
 import { reloadUsers } from './userSlice';
 import { useAppDispatch } from '../../app/store/configureStore';
@@ -18,7 +16,8 @@ import AppEmailField from '../../app/components/AppEmailField';
 import AppUsernameField from '../../app/components/AppUsernameField';
 import AppPasswordField from '../../app/components/AppPasswordField';
 import AppPassConfirmField from '../../app/components/AppPassConfirmField';
-import { handleApiErrors } from '../../app/util/util';
+import { handleApiErrors, handleScrollLoading } from '../../app/util/util';
+import useEventPicker from '../../app/hooks/useEventPicker';
 
 /**
  * Component to register school adminstrator users.
@@ -26,7 +25,7 @@ import { handleApiErrors } from '../../app/util/util';
 export default function RegisterAdmins() {
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
-    const { careerEvents, careerEventsLoaded } = useEvents()
+    const { careerEvents, status, hasMore, loadMore } = useEventPicker()
     const [selectedEvent, setSelectedEvent] = useState()
     const { register, handleSubmit, setError, watch, trigger,
         formState: { isSubmitting, errors, isValid, touchedFields } } = useForm({ mode: 'onTouched' })
@@ -50,8 +49,6 @@ export default function RegisterAdmins() {
             })
             .catch(error => handleApiErrors(error, setError))
     }
-
-    if (!careerEventsLoaded) return <LoadingComponent message='Loading Events...' />
 
     return (
         <Container
@@ -77,6 +74,14 @@ export default function RegisterAdmins() {
                     <Select 
                         label="Career Day Event"
                         value={selectedEvent ? selectedEvent : "" }
+                        MenuProps={{
+                            slotProps: {
+                                paper: { 
+                                    sx: { maxHeight: 300 },
+                                    onScroll: (e) => handleScrollLoading(e, hasMore, status, loadMore)
+                                }
+                            }
+                        }}
                         {...register('eventId', {
                             required: 'Career Day Event is required',
                             pattern: {
@@ -91,6 +96,12 @@ export default function RegisterAdmins() {
                                 {event.name} - {new Date(event.eventDate).toLocaleDateString()}
                             </MenuItem>
                         ))}
+
+                        {status !== 'idle' && (
+                            <MenuItem disabled>
+                                Loading Events..
+                            </MenuItem>
+                        )}
                     </Select>
                     <FormHelperText>{errors?.selectedEvent?.message as string}</FormHelperText>
                 </FormControl>

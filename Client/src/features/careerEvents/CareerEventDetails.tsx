@@ -147,7 +147,6 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
                 .finally(() => {
                     setConfirmDeleteLoading(false)
                     setDeleteMode(false)
-                    dispatch(reloadEvents())
                     cancelView()
                 })
         }
@@ -220,8 +219,8 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
 
         switch (careerEvent.eventPhase.phaseName) {
             case EVENT_PHASES.SETUP:
-                if (careerEvent.careers.length < 5)
-                    return toast.error("You do not have the minimum 5 required careers")
+                if (careerEvent.careers.length < careerEvent.sessionCount + careerEvent.alternateChoices)
+                    return toast.error(`You do not have the minimum ${careerEvent.sessionCount + careerEvent.alternateChoices} required careers`)
                 break;
             case EVENT_PHASES.SURVEYINPROGRESS:
                 setConfirmCloseSurvey(false)
@@ -360,7 +359,7 @@ export default function CareerEventDetails({ careerEvent, cancelView, updateCare
                                 ? () => setConfirmCloseSurvey(true)
                                 : progressEventPhaseAction
                             }>
-                            {!canManageSchedule(user) &&
+                            {!canManageSchedule(user) && isSchedulePhaseNext() &&
                                 <Lock sx={{
                                     position: 'absolute',
                                     right: '10px',

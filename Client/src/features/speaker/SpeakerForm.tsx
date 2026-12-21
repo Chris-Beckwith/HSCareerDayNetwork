@@ -75,7 +75,6 @@ export default function SpeakerForm({ speaker, cancelEdit }: Props) {
     }, [speaker, reset])
 
     async function handleAddSpeaker(data: FieldValues) {
-        console.log("data", data)
         try {
             const sanitiziedData = {
                 id: data.id ?? '',

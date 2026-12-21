@@ -12,10 +12,14 @@ import { userSlice } from "../../features/account/userSlice";
 import { speakerPickerSlice } from "../../features/speaker/speakerPickerSlice";
 import { classroomPickerSlice } from "../../features/classroom/classroomPickerSlice";
 import { licenseSlice } from "../../features/licensing/licenseSlice";
+import { careerEventPickerSlice } from "../../features/careerEvents/careerEventPickerSlice";
+import { schoolPickerSlice } from "../../features/school/schoolPickerSlice";
 
 const appReducer = combineReducers({
     careerEvents: careerEventSlice.reducer,
+    careerEventPicker: careerEventPickerSlice.reducer,
     schools: schoolSlice.reducer,
+    schoolPicker: schoolPickerSlice.reducer,
     classrooms: classroomSlice.reducer,
     classroomPicker: classroomPickerSlice.reducer,
     students: studentSlice.reducer,
