@@ -6,6 +6,7 @@ using CareerDayApi.Entities;
 using CareerDayApi.Extensions;
 using CareerDayApi.RequestHelpers;
 using CareerDayApi.Services;
+using FluentEmail.Core;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -157,20 +158,63 @@ namespace CareerDayApi.Controllers
                 .FirstOrDefaultAsync(l => l.Id == updateLicenseDto.LicenseId);
             if (license == null) return NotFound(new ProblemDetails { Title = "License not found" });
 
-            license.Type = updateLicenseDto.Type;
-            license.MaxSchools = updateLicenseDto.MaxSchools;
-            license.MaxEvents = updateLicenseDto.MaxEvents;
-            license.Status = updateLicenseDto.Status;
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            var licenseUpdateResult = await _context.SaveChangesAsync() > 0;
-
-            if (!licenseUpdateResult)
+            try
             {
-                _logger.LogError("Problem updating license for email: {email}", license.InviteEmail);
+                if (license.Type != updateLicenseDto.Type)
+                {
+                    var oldRole = license.Type == LicenseType.Full ? "FullLicenseUser" : "SurveyLicenseUser";
+                    var newRole = updateLicenseDto.Type == LicenseType.Full ? "FullLicenseUser" : "SurveyLicenseUser";
+
+                    foreach (var user in license.Users)
+                    {
+                        var roles = await _userManager.GetRolesAsync(user);
+                        if (roles.Contains(oldRole))
+                        {
+                            var result = await _userManager.RemoveFromRoleAsync(user, oldRole);
+
+                            if (!result.Succeeded)
+                            {
+                                await transaction.RollbackAsync();
+                                return BadRequest(result.Errors);
+                            }
+                        }
+                        
+                        if (!roles.Contains(newRole))
+                        {
+                            var result = await _userManager.AddToRoleAsync(user, newRole);
+
+                            if (!result.Succeeded)
+                            {
+                                await transaction.RollbackAsync();
+                                return BadRequest(result.Errors);
+                            }
+                        }
+                    }
+                }
+
+                license.Type = updateLicenseDto.Type;
+                license.MaxSchools = updateLicenseDto.MaxSchools;
+                license.MaxEvents = updateLicenseDto.MaxEvents;
+                license.Status = updateLicenseDto.Status;
+
+                var licenseUpdateResult = await _context.SaveChangesAsync() > 0;
+
+                if (!licenseUpdateResult)
+                {
+                    _logger.LogError("Problem updating license for email: {email}", license.InviteEmail);
+                    return BadRequest(new ProblemDetails { Title = "Problem updating license" });
+                }
+
+                await transaction.CommitAsync();
+                return Ok(license);
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
                 return BadRequest(new ProblemDetails { Title = "Problem updating license" });
             }
-
-            return Ok(license);
         }
 
         /**

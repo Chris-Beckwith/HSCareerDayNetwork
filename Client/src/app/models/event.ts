@@ -41,11 +41,16 @@ export interface CareerEvent {
   }
 
   export interface EventParams {
-    orderBy: string;
-    searchTerm?: string;
-    eventPhases: string[];
-    surveyComplete: string;
-    includeDeleted: boolean;
-    pageNumber: number;
-    pageSize: number;
+    orderBy: string
+    searchTerm?: string
+    eventPhases: string[]
+    surveyComplete: string
+    includeDeleted: boolean
+    pageNumber: number
+    pageSize: number
+  }
+
+  export interface EventParamsPageOnly {
+    pageNumber: number
+    pageSize: number
   }

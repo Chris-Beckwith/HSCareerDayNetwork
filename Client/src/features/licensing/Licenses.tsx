@@ -86,7 +86,10 @@ export default function Licenses() {
         if (licenseId) {
             setResendLoading(true)
             await agent.License.inviteOnly(licenseId)
-                .then(() => toast.success("Invite successfully resent"))
+                .then(() => {
+                    dispatch(reloadLicenses())
+                    toast.success("Invite successfully resent")
+                })
                 .catch(error => console.log(error))
                 .finally(() => {
                     setLicenseEdit(undefined)
@@ -100,7 +103,10 @@ export default function Licenses() {
         if (licenseId) {
             setRenewLoading(true)
             await agent.License.renew(licenseId)
-                .then(() => toast.success("License has been renewed"))
+                .then(() => {
+                    dispatch(reloadLicenses())
+                    toast.success("License has been renewed")
+                })
                 .catch(error => console.log(error))
                 .finally(() => {
                     setLicenseEdit(undefined)

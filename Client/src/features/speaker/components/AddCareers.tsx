@@ -109,7 +109,7 @@ export default function AddCareers({ careers, categories, careerIds, setValue }:
                     </FormControl>
                 </Grid>
                 <Grid item xs={12} sm={10} md={8} sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-                    <Button variant="contained"
+                    <Button variant="contained" disabled={career === ''}
                         onClick={() => addCareer(parseInt(career))}
                     >
                         Add Career

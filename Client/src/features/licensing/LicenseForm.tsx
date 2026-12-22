@@ -14,12 +14,15 @@ import AppNumberInput from "../../app/components/AppNumberInput";
 import dayjs from "dayjs";
 import agent from "../../app/api/agent";
 import { toast } from "react-toastify";
+import { useAppDispatch } from "../../app/store/configureStore";
+import { reloadLicenses } from "./licenseSlice";
 
 interface Props {
     cancelEdit: () => void
 }
 
 export default function LicenseForm({ cancelEdit }: Props) {
+    const dispatch = useAppDispatch()
     const { control, handleSubmit, formState: { isValid, isSubmitting, errors}} = useForm({
         resolver: yupResolver<any>(licenseValidationSchema),
         defaultValues: {
@@ -43,6 +46,7 @@ export default function LicenseForm({ cancelEdit }: Props) {
         data.expirationDate = dayjs(data.expirationDate).format('YYYY-MM-DD')
         await agent.License.create(data)
             .then(() => {
+                dispatch(reloadLicenses())
                 cancelEdit()
                 toast.success("License Invite Created")
             })

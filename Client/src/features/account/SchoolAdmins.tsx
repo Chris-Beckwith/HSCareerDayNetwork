@@ -7,12 +7,13 @@ import { useAppDispatch, useAppSelector } from "../../app/store/configureStore"
 import SchoolUserSkeleton from "./SchoolUserSkeleton"
 import { AddCircleOutline, Delete } from "@mui/icons-material"
 import { User } from "../../app/models/user"
-import useEvents from "../../app/hooks/useEvents"
 import agent from "../../app/api/agent"
 import { useNavigate } from "react-router-dom"
 import AppEditButton from "../../app/components/AppEditButton"
 import AppSaveButton from "../../app/components/AppSaveButton"
 import ConfirmDelete from "../../app/components/ConfirmDelete"
+import useEventPicker from "../../app/hooks/useEventPicker"
+import { handleScrollLoading } from "../../app/util/util"
 
 /**
  * Component to display school adminstrator users.
@@ -21,7 +22,7 @@ export default function SchoolAdmins() {
     const users = useAppSelector(userSelectors.selectAll)
     const {usersLoaded, metaData, userParams} = useAppSelector(state => state.user)
     const dispatch = useAppDispatch()
-    const { careerEvents, careerEventsLoaded } = useEvents()
+    const { careerEvents, status, hasMore, loadMore } = useEventPicker()
     const [selectedEvent, setSelectedEvent] = useState('')
     const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined)
     const [deleteUser, setDeleteUser] = useState<User | undefined>(undefined)
@@ -117,7 +118,7 @@ export default function SchoolAdmins() {
                                 hover
                                 onClick={() => handleEditUser(user)}
                             >
-                                {!usersLoaded || !careerEventsLoaded || !users ? (
+                                {!usersLoaded || !users ? (
                                     <SchoolUserSkeleton />
                                 ) : (
                                     <>
@@ -130,6 +131,14 @@ export default function SchoolAdmins() {
                                                     <Select 
                                                         label="Career Day Event"
                                                         value={selectedEvent ? selectedEvent : user.event?.id.toString() }
+                                                        MenuProps={{
+                                                            slotProps: {
+                                                                paper: {
+                                                                    sx: { maxHeight: 300 },
+                                                                    onScroll: (e) => handleScrollLoading(e, hasMore, status, loadMore)
+                                                                }
+                                                            }
+                                                        }}
                                                         onChange={(e) => {
                                                             e.stopPropagation()
                                                             setSelectedEvent(e.target.value)
@@ -142,6 +151,12 @@ export default function SchoolAdmins() {
                                                                 {event.name} - {new Date(event.eventDate).toLocaleDateString()}
                                                             </MenuItem>
                                                         ))}
+
+                                                        {status !== 'idle' && (
+                                                            <MenuItem disabled>
+                                                                Loading Events..
+                                                            </MenuItem>
+                                                        )}
                                                     </Select>
                                                 </FormControl>
                                             </TableCell>

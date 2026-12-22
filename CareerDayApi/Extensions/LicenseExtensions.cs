@@ -11,7 +11,9 @@ namespace CareerDayApi.Extensions
             var lowerCaseSearchTerm = searchTerm.Trim().ToLower();
 
             return query.Where(l => l.Users.Any(u => 
-                u.Email != null && u.Email.ToLower().Contains(lowerCaseSearchTerm)));
+                u.Email != null && u.Email.ToLower().Contains(lowerCaseSearchTerm))
+                || (l.InviteEmail != null && l.InviteEmail.ToLower().Contains(lowerCaseSearchTerm))
+            );
         }
     }
 }
