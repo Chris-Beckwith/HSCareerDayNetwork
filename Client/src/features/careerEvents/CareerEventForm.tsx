@@ -19,6 +19,8 @@ import AppBackButton from "../../app/components/AppBackButton";
 import AppSelectList from "../../app/components/AppSelectList";
 import { DEFAULT_FONT_SIZE } from "../../app/util/constants";
 import useSchoolPicker from "../../app/hooks/useSchoolPicker";
+import { Speaker } from "../../app/models/speaker";
+import { Career } from "../../app/models/career";
 
 interface Props {
     selectedEvent?: CareerEvent
@@ -31,7 +33,7 @@ interface Props {
  */
 export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }: Props) {
     const dispatch = useAppDispatch()
-        const { schools, status, hasMore, loadMore } = useSchoolPicker()
+    const { schools, status, hasMore, loadMore } = useSchoolPicker()
     const [date, setDate] = useState<Dayjs | null>(null)
     const [prevSchool, setPrevSchool] = useState<number>()
     const { control, reset, handleSubmit, formState: { isDirty, isSubmitting, errors }, setValue, watch } = useForm({
@@ -84,8 +86,16 @@ export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }:
     async function handleAddEvent(data: FieldValues) {
         data.eventDate = dayjs(data.eventDate).toISOString()
         try {
-            if (selectedEvent)
-                await agent.Event.update(data)
+            if (selectedEvent) {
+                const { speakers, careers, ...eventProperties } = data
+
+                const updateCareerEvent = {
+                    ...eventProperties,
+                    speakerIds: speakers.map((s: Speaker) => s.id),
+                    careerIds: careers.map((c: Career) => c.id)
+                }
+                await agent.Event.update(updateCareerEvent)
+            }
             else 
                 await agent.Event.create(data)
             dispatch(reloadEvents())
@@ -206,10 +216,12 @@ export default function CareerEventForm({ selectedEvent, cancelEdit, saveEdit }:
                                 <Grid container item xs={12} mt={2} columnSpacing={1}>
                                     <Grid item xs={6}>
                                         <AppSelectList control={control} name="sessionCount" label="Sessions" items={SESSION_COUNTS}
+                                            disabled={selectedEvent && selectedEvent.eventPhase.phaseName !== 'Setup'}
                                             tooltip="Number of sessions/periods for event" />
                                     </Grid>
                                     <Grid item xs={6}>
                                         <AppSelectList control={control} name="alternateChoices" label="Alternates" items={alternateChoices}
+                                            disabled={selectedEvent && selectedEvent.eventPhase.phaseName !== 'Setup'}
                                             tooltip="Number of alternate selections allowed" />
                                     </Grid>
                                 </Grid>

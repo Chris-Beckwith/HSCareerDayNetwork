@@ -151,7 +151,7 @@ const Event = {
     details: (id: number) => requests.get(`events/${id}`),
     eventByGuid: (guid: string) => requests.get(`events/GetEventByGuid/${guid}`),
     create: (careerEvent: any) => requests.postForm('events', createFormData(careerEvent)),
-    update: (careerEvent: any) => requests.putForm('events/update', createFormData(careerEvent)),
+    update: (careerEvent: any) => requests.putJson('events/update', careerEvent),
     updatePhase: (eventId: number, phaseId: number) =>
         requests.putForm('events/updatePhase', createFormData({eventId: eventId, phaseId: phaseId})),
     saveScheduleParams: (params: any) => requests.postJson('events/scheduleParams', params),
@@ -219,7 +219,8 @@ const Account = {
     registerSchoolUser: (user: any) => requests.postForm('account/registerSchoolUser', createFormData(user)),
     updateSchoolUser: (user: any) => requests.putForm('account/updateSchoolUser', createFormData(user)),
     deleteSchoolUser: (id: string) => requests.delete(`account/deleteSchoolUser/${id}`),
-    schoolUsers: (params: URLSearchParams) => requests.get('account/schoolUsers', params)
+    schoolUsers: (params: URLSearchParams) => requests.get('account/schoolUsers', params),
+    resetPassword: (params: any) => requests.postJson('account/resetPassword', params)
 }
 
 const Survey = {
@@ -256,6 +257,11 @@ const License = {
     registerUser: (params: any) => requests.postForm('license/registerLicenseUserFromInvite', params)
 }
 
+const Email = {
+    contact: (params: any) => requests.postForm('email/contact', params),
+    reset: (params: any) => requests.postForm('email/reset', params)
+}
+
 const TestErrors = {
     get400Error: () => requests.get('buggy/bad-request'),
     get401Error: () => requests.get('buggy/unauthorized'),
@@ -277,6 +283,7 @@ const agent = {
     Schedule,
     Export,
     License,
+    Email,
     TestErrors
 }
 

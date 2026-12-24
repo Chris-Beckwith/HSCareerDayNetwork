@@ -14,6 +14,7 @@ import AppLoadingButton from "../../app/components/AppLoadingButton"
 import { toast } from "react-toastify"
 import dayjs from "dayjs"
 import LoadingComponent from "../../app/components/LoadingComponent"
+import AppButton from "../../app/components/AppButton"
 
 export default function LicenseRegistration() {
     const { inviteToken } = useParams()
@@ -73,35 +74,44 @@ export default function LicenseRegistration() {
         }
     }
 
-    //TODO Add links to contact us/lincense inquery page.  Are they the same??
     if (licenseInvite?.usedAt || dayjs().isAfter(dayjs(licenseInvite?.expirationDate)) ) {
         return (
-            <Paper variant="outlined" sx={{ width: isTablet ? isMobile ? '100%' : '85%' : '80%', mx: 'auto', my: { xs: 3, md: 6 }, p: { xs: 1, sm: 2 } }}>
+            <Paper variant="outlined" sx={{ width: isTablet ? isMobile ? '100%' : '85%' : '80%', borderRadius: 2, 
+                mx: 'auto', my: { xs: 3, md: 6 }, p: { xs: 1, sm: 2 } }}
+            >
                 <Typography align="center" color="error" variant={isTablet ? isMobile ? "h6" : "h5" : "h4"}>
                     The License Invitation is no longer valid
                 </Typography>
-                <Typography align="center" variant="body1" fontSize={DEFAULT_FONT_SIZE}>
-                    Contact Us
-                </Typography>
+                <Box display='flex' justifyContent='center' p={4}>
+                    <AppButton variant="contained" onClick={() => navigate('/contact')}>
+                        Contact Us
+                    </AppButton>
+                </Box>
             </Paper>
         )
     }
 
     if ((!inviteToken || !licenseInvite) && !loading) {
         return (
-            <Paper variant="outlined" sx={{ width: isTablet ? isMobile ? '100%' : '85%' : '80%', mx: 'auto', my: { xs: 3, md: 6 }, p: { xs: 1, sm: 2 } }}>
-                <Typography align="center" variant={isTablet ? "h5" : "h4"} color="error" mt={2}>
+            <Paper variant="outlined" sx={{ width: isTablet ? isMobile ? '100%' : '85%' : '80%', borderRadius: 2,
+                mx: 'auto', my: { xs: 3, md: 6 }, p: { xs: 1, sm: 2 } }}
+            >
+                <Typography align="center" variant={isTablet ? "h5" : "h4"} color="error">
                     Could not find license to complete registration
                 </Typography>
-                <Typography align="center" variant="body1" fontSize={DEFAULT_FONT_SIZE}>
-                    Link to inquery page/Contact Us
-                </Typography>
+                <Box display='flex' justifyContent='center' p={4}>
+                    <AppButton variant="contained" onClick={() => navigate('/contact')}>
+                        Contact Us
+                    </AppButton>
+                </Box>
             </Paper>
         )
     }
     
     return (
-        <Paper variant="outlined" sx={{ width: isTablet ? isMobile ? '100%' : '85%' : '72%', mx: 'auto', my: { xs: 1, md: 2 }, p: { xs: 1, sm: 2 } }}>
+        <Paper variant="outlined" sx={{ width: isTablet ? isMobile ? '100%' : '85%' : '72%', borderRadius: 2,
+            mx: 'auto', my: { xs: 1, md: 2 }, p: { xs: 1, sm: 2 } }}
+        >
             <Grid container sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
                 <Typography align="center" variant={isTablet ? isMobile ? "h6" : "h5" : "h4"}>Register Your Career Day License</Typography>
                 <Typography align="center" variant="body1" fontSize={DEFAULT_FONT_SIZE} mt={2} sx={{ mb: { xs: 1, sm: 0 }}}>

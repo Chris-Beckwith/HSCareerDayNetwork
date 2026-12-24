@@ -56,11 +56,12 @@ export default function Header({ darkMode, handleThemeChange }: Props) {
 
     const handlePathTransform = (path: string) => {
         switch(path) {
-            case '/schoolAdmins': return 'School Admins'
+            case '/schoolAdmins': return 'Admins'
             case '/register' : return 'Register'
-            case '/about' : return 'About Product'
-            case '/contact' : return 'Contact Us'
+            case '/about' : return 'About'
+            case '/contact' : return 'Contact'
             case '/licensing': return 'Licenses'
+            case '/forgotPassword': return 'Forgot'
         }
     }
 
@@ -89,7 +90,7 @@ export default function Header({ darkMode, handleThemeChange }: Props) {
                         <Box>
                             <Button
                                 onClick={handleClick}
-                                sx={{typography: 'h6', color: 'text.secondary', '&:hover': { backgroundColor: '#757575' } }}
+                                sx={{ fontSize: '1.05rem', color: 'text.secondary', '&:hover': { backgroundColor: '#757575' } }}
                             >
                                 <MenuIcon sx={{ mr: .5 }}/>
                                 {currentLink?.title || handlePathTransform(location.pathname)}

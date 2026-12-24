@@ -53,7 +53,8 @@ export default function RegisterAdmins() {
     return (
         <Container
             component={Paper} maxWidth="sm"
-            sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 4 }}>
+            sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 4 }}
+        >
             <Avatar sx={{ m: 1, bgcolor: 'secondary.main' }}>
                 <LockOutlinedIcon />
             </Avatar>
@@ -117,5 +118,5 @@ export default function RegisterAdmins() {
                 </AppLoadingButton>
             </Box>
         </Container>
-    );
+    )
 }

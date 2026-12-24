@@ -8,7 +8,7 @@ import CheckboxButtons from "../../app/components/CheckboxButtons";
 import AppPagination from "../../app/components/AppPagination";
 import CareerEventCard from "./CareerEventCard";
 import CareerEventCardSkeleton from "./CareerEventCardSkeleton";
-import { CareerEvent } from "../../app/models/event";
+import { CareerEvent, CareerEventParams } from "../../app/models/event";
 import CareerEventDetails from "./CareerEventDetails";
 import useEvents from "../../app/hooks/useEvents";
 import CareerEventForm from "./CareerEventForm";
@@ -88,18 +88,13 @@ export default function CareerEvents() {
     async function updateCareerEvent(speakers?: Speaker[], careers?: Career[]) {
         try {
             if (selectedEvent) {
-                let updateCareerEvent: CareerEvent | undefined = undefined
-                if (speakers) {
-                    updateCareerEvent = {
-                        ...selectedEvent,
-                        speakers: speakers
-                    }
-                }
-                if (careers) {
-                    updateCareerEvent = {
-                        ...selectedEvent,
-                        careers: careers
-                    }
+                const { school, speakers: _speakers, careers: _careers, ...eventProperties } = selectedEvent
+
+                const updateCareerEvent: CareerEventParams = {
+                    ...eventProperties,
+                    schoolId: school.id,
+                    speakerIds: (speakers ?? _speakers).map(s => s.id),
+                    careerIds: (careers ?? _careers).map(c => c.id)
                 }
                 if (updateCareerEvent) {
                     await agent.Event.update(updateCareerEvent)

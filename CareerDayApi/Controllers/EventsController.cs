@@ -192,7 +192,7 @@ namespace CareerDayApi.Controllers
 
         [HttpPut("update")]
         [Authorize(Roles = "Admin, FullLicenseUser, SurveyLicenseUser")]
-        public async Task<ActionResult<Event>> UpdateEvent([FromForm] UpdateEventDto updateEventDto)
+        public async Task<ActionResult<Event>> UpdateEvent([FromBody]UpdateEventDto updateEventDto)
         {
             var updateEvent = await _context.Events
                 .Include(e => e.Speakers)
@@ -204,39 +204,39 @@ namespace CareerDayApi.Controllers
             if (updateEvent.LicenseId != currentUser.LicenseId) return Forbid();
 
             School school = await _context.Schools
-                .FirstOrDefaultAsync(s => s.Id == updateEventDto.School.Id && s.LicenseId == currentUser.LicenseId);
+                .FirstOrDefaultAsync(s => s.Id == updateEventDto.SchoolId && s.LicenseId == currentUser.LicenseId);
             List<Speaker> newSpeakers = [];
-            if (updateEventDto.Speakers != null && updateEventDto.Speakers.Count != 0) {
+            if (updateEventDto.SpeakerIds != null && updateEventDto.SpeakerIds.Count != 0) {
                 newSpeakers = await _context.Speakers
-                    .Where(s => updateEventDto.Speakers.Select(dto => dto.Id).Contains(s.Id)
+                    .Where(s => updateEventDto.SpeakerIds.Select(id => id).Contains(s.Id)
                         && s.LicenseId == currentUser.LicenseId)
                     .ToListAsync();
 
-                if (newSpeakers.Count != updateEventDto.Speakers.Count)
+                if (newSpeakers.Count != updateEventDto.SpeakerIds.Count)
                 {
-                    _logger.LogError("Error updating new Event: Speakers not found: {speakers}, {eventName}, {eventId}",
-                        updateEventDto.Speakers, updateEventDto.Name, updateEventDto.Id);
+                    _logger.LogError("Error updating new Event: Speakers not found: {speakerIds}, {eventName}, {eventId}",
+                        updateEventDto.SpeakerIds, updateEventDto.Name, updateEventDto.Id);
                     return BadRequest(new ProblemDetails { Title = "Problem updating event: Speakers not found"});
                 }
             }
             List<Career> newCareers = [];
-            if (updateEventDto.Careers != null && updateEventDto.Careers.Count != 0) {
+            if (updateEventDto.CareerIds != null && updateEventDto.CareerIds.Count != 0) {
                 newCareers = await _context.Careers
-                    .Where(c => updateEventDto.Careers.Select(dto => dto.Id).Contains(c.Id)
+                    .Where(c => updateEventDto.CareerIds.Select(id => id).Contains(c.Id)
                         && c.LicenseId == currentUser.LicenseId)
                     .ToListAsync();
 
-                if (newCareers.Count != updateEventDto.Careers.Count)
+                if (newCareers.Count != updateEventDto.CareerIds.Count)
                 {
-                    _logger.LogError("Error updating new Event: Careers not found: {careers}, {eventName}, {eventId}",
-                        updateEventDto.Careers, updateEventDto.Name, updateEventDto.Id);
+                    _logger.LogError("Error updating new Event: Careers not found: {careerIds}, {eventName}, {eventId}",
+                        updateEventDto.CareerIds, updateEventDto.Name, updateEventDto.Id);
                     return BadRequest(new ProblemDetails { Title = "Problem updating event: Careers not found" });
                 }
             }
 
             if (school == null) {
-                _logger.LogError("Error updating new Event: School not found: {school}, {eventName}, {eventId}",
-                    updateEventDto.School, updateEventDto.Name, updateEventDto.Id);
+                _logger.LogError("Error updating new Event: School not found: {schoolId}, {eventName}, {eventId}",
+                    updateEventDto.SchoolId, updateEventDto.Name, updateEventDto.Id);
                 return BadRequest(new ProblemDetails { Title = "Problem updating event: School not found"});
             }
 

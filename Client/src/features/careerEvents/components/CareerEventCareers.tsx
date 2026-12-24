@@ -8,7 +8,7 @@ import AppButton from "../../../app/components/AppButton"
 import AppBackButton from "../../../app/components/AppBackButton"
 import { blue } from "@mui/material/colors"
 import { CareerEvent } from "../../../app/models/event"
-import { EVENT_PHASES, upgradeText } from "../../../app/util/constants"
+import { upgradeText } from "../../../app/util/constants"
 import { CareerSet } from "../../../app/models/careerSet"
 import agent from "../../../app/api/agent"
 import { useAppDispatch, useAppSelector } from "../../../app/store/configureStore"
@@ -115,11 +115,6 @@ export default function CareerEventCareers({ careerEvent, updateCareerEvent, bac
             && eventCareers.every(ec => careerEvent.careers.some(c => c.id === ec.id))
     }
 
-    //Only in setup are you allowed to change careers.
-    const allowUpdateCareers = () => {
-        return careerEvent.eventPhase.phaseName === EVENT_PHASES.SETUP
-    }
-
     return (
         <>
             <Grid container item xs={12} display='flex' flexDirection='column' justifyContent='center' position='relative' alignItems='center'>
@@ -127,21 +122,15 @@ export default function CareerEventCareers({ careerEvent, updateCareerEvent, bac
                 <Typography variant={isTablet ? isMobile ? "h5" : "h4" : "h3"} display='flex' justifyContent='center' align='center' maxWidth='86%'>
                     {careerEvent.name}
                 </Typography>
-                { !allowUpdateCareers && 
-                    <Typography variant="h6" display="flex" maxWidth='86%' color='warning.dark' sx={{ mt: 2 }}>
-                        Survey careers cannot be changed, please return to Setup phase
-                    </Typography>
-                }
             </Grid>
             
             <Box display='flex' justifyContent='space-between' alignItems='center' sx={{ mt: 2 }}>
                 <Box>
-                    <Tooltip title={isSameCareerSet() ? !allowUpdateCareers() ? "Survey careers cannot be changed, please return to Setup phase"
-                                : "List of careers is not different" 
-                                : !allowUpdateCareers ? "Survey careers cannot be changed, please return to Setup phase" : ""} arrow>
+                    <Tooltip title={isSameCareerSet() ? "List of careers is not different" : ""} arrow>
                         <span>
                             <AppButton variant="contained" 
-                                disabled={isSameCareerSet() === true || !allowUpdateCareers()}
+                                disabled={isSameCareerSet() === true 
+                                    || eventCareers.length < careerEvent.sessionCount + careerEvent.alternateChoices}
                                 onClick={handleUpdateCareerSet}>
                                 Update Event Careers
                             </AppButton>
@@ -165,10 +154,9 @@ export default function CareerEventCareers({ careerEvent, updateCareerEvent, bac
 
             <CareerList handleSelectCareer={handleSelectCareer} selectedCareers={eventCareers} handleSetCareerSet={handleSetCareerSet}
                 hideDescription={true} hideDelete={true} hideEdit={true} selectedCareerSetId={careerSet?.id}
-                blockUpdate={!allowUpdateCareers()} />
+            />
 
-            <ConfirmCareerSet open={openSaveCareerSet} handleClose={handleCloseSaveCareerSet}
-                    careerSet={careerSet} />
+            <ConfirmCareerSet open={openSaveCareerSet} handleClose={handleCloseSaveCareerSet} careerSet={careerSet} />
         </>
     )
 }
