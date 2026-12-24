@@ -83,7 +83,8 @@ builder.Services.AddIdentityCore<User>(opt =>
     opt.User.RequireUniqueEmail = true;
 })
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<CareerDayContext>();
+    .AddEntityFrameworkStores<CareerDayContext>()
+    .AddDefaultTokenProviders();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opt =>
     {
@@ -102,6 +103,7 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<ImageService>();
 builder.Services.AddScoped<ExcelService>();
 builder.Services.AddScoped<EmailService>();
+builder.Services.AddHttpClient<TurnstileService>();
 
 var emailSettings = builder.Configuration.GetSection("FluentEmail");
 builder.Services

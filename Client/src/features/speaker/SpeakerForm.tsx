@@ -15,11 +15,12 @@ import { Speaker } from "../../app/models/speaker";
 import { LoadingButton } from "@mui/lab";
 import agent from "../../app/api/agent";
 import { useAppDispatch } from "../../app/store/configureStore";
-import { setSpeaker } from "./speakerSlice";
+import { reloadSpeakers, setSpeaker } from "./speakerSlice";
 import SpeakerSchool from "./components/SpeakerSchool";
 import { Cancel } from "@mui/icons-material";
 import ConfirmDelete from "../../app/components/ConfirmDelete";
 import AppBackButton from "../../app/components/AppBackButton";
+import { clearSpeakers } from "./speakerPickerSlice";
 
 interface Props {
     speaker?: Speaker,
@@ -116,6 +117,8 @@ export default function SpeakerForm({ speaker, cancelEdit }: Props) {
                 response = await agent.Speaker.create(sanitiziedData)
             }
             dispatch(setSpeaker(response))
+            dispatch(reloadSpeakers())
+            dispatch(clearSpeakers())
             cancelEdit()
         } catch (error) {
             console.log(error)

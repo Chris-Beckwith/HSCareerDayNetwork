@@ -14,7 +14,10 @@ interface Props extends UseControllerProps {
 }
 
 export default function AppSelectList(props: Props) {
-    const {fieldState, field} = useController({...props, defaultValue: ''})
+    const { fieldState, field } = useController({
+        name: props.name,
+        control: props.control,
+    })
     const isMobile = useMediaQuery(useTheme().breakpoints.down('sm'))
     const isTablet = useMediaQuery(useTheme().breakpoints.down('md'))
     const [open, setOpen] = useState(false)
@@ -22,7 +25,7 @@ export default function AppSelectList(props: Props) {
 
     return (
         <Tooltip title={props.tooltip} open={!open && tooltipOpen} onOpen={() => setTooltipOpen(true)} onClose={() => setTooltipOpen(false)}>
-            <TextField select fullWidth label={props.label} value={field.value}
+            <TextField select fullWidth label={props.label} value={field.value} disabled={props.disabled}
                 onChange={field.onChange} error={!!fieldState.error} helperText={fieldState.error?.message}
                 size={isMobile || props.small ? "small" : "medium"}
                 SelectProps={{

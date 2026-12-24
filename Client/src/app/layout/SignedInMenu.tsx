@@ -37,6 +37,11 @@ export default function SignedInMenu() {
         handleClose()
     }
 
+    const handleContact = () => {
+        navigate('/contact')
+        handleClose()
+    }
+
     const handleLicensing = () => {
         navigate('/licensing')
         handleClose()
@@ -44,7 +49,6 @@ export default function SignedInMenu() {
     
     const handleSignOut = () => {
         dispatch(signOut())
-        
         navigate('/')
     }
 
@@ -69,11 +73,12 @@ export default function SignedInMenu() {
                     [
                         <MenuItem key="1" onClick={handleRegister}>Register Administrators</MenuItem>,
                         <MenuItem key="2" onClick={handleSchoolAdmins}>School Administrators</MenuItem>,
+                        <MenuItem key="3" onClick={handleContact}>Contact Us</MenuItem>
                     ]
                 )}
                 {user?.roles?.includes(ADMIN_ROLE) && (
                     [
-                        <MenuItem key="3" onClick={handleLicensing}>Licensing</MenuItem>
+                        <MenuItem key="4" onClick={handleLicensing}>Licensing</MenuItem>
                     ]
                 )}
                 <MenuItem key="0" onClick={handleSignOut}>Logout</MenuItem>
