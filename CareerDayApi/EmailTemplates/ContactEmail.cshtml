@@ -1,0 +1,76 @@
+
+@model CareerDayApi.Models.ContactEmailModel
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>New Career Day Contact Message</title>
+</head>
+<body style="margin: 0; padding: 24px; background-color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; color: #333;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+           style="max-width: 650px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <tr>
+            <td style="padding: 24px 28px; border-bottom: 1px solid #e0e0e0;">
+                <h2 style="margin: 0; font-size: 21px; color: #333;">
+                    New Contact Form Submission
+                </h2>
+                <p style="margin: 8px 0 0; color: #666; font-size: 14px;">
+                    Someone submitted a message through the Career Day website.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 24px 28px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                    <tr>
+                        <td style="padding: 0 0 16px;">
+                            <div style="font-size: 12px; font-weight: bold; color: #777; text-transform: uppercase;">
+                                Name
+                            </div>
+                            <div style="padding-top: 5px; font-size: 15px;">
+                                @Model.Name
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 0 0 16px;">
+                            <div style="font-size: 12px; font-weight: bold; color: #777; text-transform: uppercase;">
+                                Email
+                            </div>
+                            <div style="padding-top: 5px; font-size: 15px;">
+                                @Model.Email
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 0 0 16px;">
+                            <div style="font-size: 12px; font-weight: bold; color: #777; text-transform: uppercase;">
+                                Reason
+                            </div>
+                            <div style="padding-top: 5px; font-size: 15px;">
+                                @Model.Reason
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="font-size: 12px; font-weight: bold; color: #777; text-transform: uppercase;">
+                                Description
+                            </div>
+                            <div style="margin-top: 8px; padding: 16px; background-color: #f7f7f7; border-radius: 5px; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">
+                                @Model.Description
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 16px 28px; border-top: 1px solid #e0e0e0; color: #888; font-size: 12px;">
+                This message was submitted through the Career Day contact form.
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

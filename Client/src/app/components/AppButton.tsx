@@ -12,10 +12,12 @@ export default function AppButton(props: Props) {
 
     return (
         <Tooltip title={props.tooltip} slotProps={{ tooltip: { sx: { maxWidth: 'calc(100vw - 32px)' } } }}>
-            <Button
-                {...props}
-                size={isMobile ? "small" : "medium"}
-                />
+            <span>
+                <Button
+                    {...props}
+                    size={isMobile ? "small" : "medium"}
+                    />
+            </span>
         </Tooltip>
     )
 }

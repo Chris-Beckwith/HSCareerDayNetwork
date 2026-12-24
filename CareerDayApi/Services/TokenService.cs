@@ -17,13 +17,14 @@ namespace CareerDayApi.Services
             _config = config;
         }
 
-        public async Task<string> GenerateToken(User user)
+        public async Task<string> GenerateToken(User user, bool rememberMe)
         {
             var claims = new List<Claim>
             {
                 new(ClaimTypes.NameIdentifier, user.Id),
                 new(ClaimTypes.Email, user.Email),
                 new(ClaimTypes.Name, user.UserName),
+                new("RememberMe", rememberMe.ToString())
             };
 
             var roles = await _userManager.GetRolesAsync(user);
@@ -39,7 +40,7 @@ namespace CareerDayApi.Services
                 issuer: null,
                 audience: null,
                 claims: claims,
-                expires: DateTime.Now.AddDays(7),
+                expires: rememberMe ? DateTime.Now.AddDays(7) : DateTime.Now.AddHours(1),
                 signingCredentials: creds
             );
 

@@ -8,7 +8,7 @@ namespace CareerDayApi.DTOs
         public int Id { get; set; }
 
         [Required]
-        public School School { get; set; }
+        public int SchoolId { get; set; }
 
         [Required]
         public DateTime EventDate { get; set; }
@@ -23,7 +23,7 @@ namespace CareerDayApi.DTOs
         public EventPhase EventPhase { get; set; }
         public int SessionCount { get; set; }
         public int AlternateChoices { get; set; }
-        public List<Speaker> Speakers { get; set; }
-        public List<Career> Careers { get; set; }
+        public List<int> SpeakerIds { get; set; }
+        public List<int> CareerIds { get; set; }
     }
 }

@@ -54,3 +54,17 @@ export interface CareerEvent {
     pageNumber: number
     pageSize: number
   }
+
+  export interface CareerEventParams {
+    id: number
+    schoolId: number
+    eventDate: string
+    name: string
+    description: string
+    surveyCompletePercent: number
+    eventPhase: EventPhase
+    sessionCount: number
+    alternateChoices: number
+    speakerIds: number[]
+    careerIds: number[]
+  }

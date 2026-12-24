@@ -22,7 +22,6 @@ interface Props {
     hideDescription: boolean
     hideDelete: boolean
     hideEdit: boolean
-    blockUpdate?: boolean
     selectedCareers?: Career[]
     handleSetCareerSet: (careerSet: CareerSet | undefined) => void
     selectedCareerSetId: number | undefined
@@ -31,7 +30,7 @@ interface Props {
 /**
  * Component to layout careers and creating career sets.
  */
-export default function CareerList({ handleSelectCareer, hideDescription, hideDelete, hideEdit, blockUpdate,
+export default function CareerList({ handleSelectCareer, hideDescription, hideDelete, hideEdit,
         selectedCareers, handleSetCareerSet, selectedCareerSetId }: Props) {
     const dispatch = useAppDispatch()
     const { user } = useAppSelector(state => state.account)
@@ -267,8 +266,7 @@ export default function CareerList({ handleSelectCareer, hideDescription, hideDe
                                 </TableHead>
                                 <TableBody>
                                     {careers?.filter(career => career.category == category).map(career => (
-                                        <CareerCard key={career.id} career={career}
-                                            handleSelectCareer={handleSelectCareer} blockUpdate={blockUpdate}
+                                        <CareerCard key={career.id} career={career} handleSelectCareer={handleSelectCareer}
                                             hideDescription={hideDescription} hideDelete={hideDelete}
                                             highlightRow={ selectedCareers?.some(c => c.id == career.id) }
                                         />

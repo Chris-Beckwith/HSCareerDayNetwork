@@ -14,6 +14,7 @@ import SpeakerSkeleton from "./components/SpeakerSkeleton"
 import ExportSpeakers from "../../app/components/ExportSpeakers"
 import { downloadExcel } from "../../app/util/util"
 import AppExportButton from "../../app/components/AppExportButton"
+import { clearSpeakers } from "./speakerPickerSlice"
 
 /**
  * Component to display the list of speakers added.
@@ -69,7 +70,10 @@ export default function Speakers() {
         setLoading(true)
         if (selectedSpeaker) {
             await agent.Speaker.delete(selectedSpeaker.id)
-                .then(() => dispatch(reloadSpeakers()))
+                .then(() => {
+                    dispatch(reloadSpeakers())
+                    dispatch(clearSpeakers())
+                })
                 .catch(error => console.log(error))
                 .finally(() => {
                     setLoading(false)

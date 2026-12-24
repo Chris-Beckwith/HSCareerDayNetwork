@@ -36,5 +36,36 @@ namespace CareerDayApi.Services
                 .UsingTemplateFromFile(templatePath, model)
                 .SendAsync();
         }
+
+        public async Task<SendResponse> SendContactEmail(ContactEmailModel model)
+        {
+            var templatePath = Path.Combine(
+                AppContext.BaseDirectory,
+                "EmailTemplates",
+                "ContactEmail.cshtml"
+            );
+
+            return await _fluentEmail
+                .To("support@hscareerdaynetwork.com")
+                .ReplyTo(model.Email, model.Name)
+                .Subject(model.Subject)
+                .UsingTemplateFromFile(templatePath, model)
+                .SendAsync();
+        }
+
+        public async Task<SendResponse> SendResetPasswordEmailAsync(string email, ResetPasswordEmailModel model)
+        {
+            var templatePath = Path.Combine(
+                AppContext.BaseDirectory,
+                "EmailTemplates",
+                "ResetPasswordEmail.cshtml"
+            );
+
+            return await _fluentEmail
+                .To(email)
+                .Subject("Career Day - Password Reset")
+                .UsingTemplateFromFile(templatePath, model)
+                .SendAsync();
+        }
     }
 }

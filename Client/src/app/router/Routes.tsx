@@ -16,8 +16,10 @@ import EventDetails from "../../features/eventDetails/eventDetails";
 import Licenses from "../../features/licensing/Licenses";
 import LicenseRegistration from "../../features/licensing/LicenseRegistration";
 import About from "../../features/about/About";
-import Contact from "../../features/licensing/Contact";
+import Contact from "../../features/contact/Contact";
 import { ADMIN_ROLE, ADMIN_FULL_SURVEY_ROLES, SCHOOL_USER_ROLE } from "../util/permissions";
+import ForgotPassword from "../../features/account/ForgotPassword";
+import ResetPassword from "../../features/account/ResetPassword";
 
 export const router = createBrowserRouter([
     {
@@ -41,6 +43,8 @@ export const router = createBrowserRouter([
                 { path: 'event-details', element: <EventDetails /> }
             ]},
             { path: 'login', element: <Login /> },
+            { path: 'forgotPassword', element: <ForgotPassword /> },
+            { path: 'reset', element: <ResetPassword /> },
             { path: 'survey/:eventHash', element: <Survey /> },
             { path: 'registration/:inviteToken', element: <LicenseRegistration /> },
             { path: 'about', element: <About /> },

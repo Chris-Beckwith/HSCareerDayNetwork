@@ -56,6 +56,8 @@ export const speakerPickerSlice = createSlice({
         clearSpeakers: (state) => {
             state.speakers = []
             state.speakersLoaded = false
+            state.hasMore = true
+            state.speakerParams.pageNumber = 1
         },
         setSpeakerPickerParams: (state, action) => {
             state.speakersLoaded = false

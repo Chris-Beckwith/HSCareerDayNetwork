@@ -54,7 +54,7 @@ namespace CareerDayApi.Controllers
                 UserName = user.UserName,
                 Event = user.EventId.HasValue ? await GetEventDetailsAsync(user.EventId) : null,
                 License = user.License,
-                Token = await _tokenService.GenerateToken(user)
+                Token = await _tokenService.GenerateToken(user, loginDto.Remember)
             };
 
             if (loginUser.Event != null) {
@@ -63,6 +63,29 @@ namespace CareerDayApi.Controllers
             }
 
             return loginUser;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("resetPassword")]
+        public async Task<ActionResult> ResetPassword([FromBody]ResetPasswordDto resetPasswordDto)
+        {
+            var user = await _userManager.FindByEmailAsync(resetPasswordDto.Email);
+            if (user == null) 
+                return BadRequest(new ProblemDetails {
+                    Title = "Unable to reset password. The link may be invalid or expired." 
+                });
+
+            var result = await _userManager.ResetPasswordAsync(user, resetPasswordDto.Token, resetPasswordDto.NewPassword);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(error.Code, error.Description);
+                }
+                return ValidationProblem();
+            }
+
+            return NoContent();
         }
 
         [Authorize(Roles = "Admin, FullLicenseUser, SurveyLicenseUser")]
@@ -131,6 +154,7 @@ namespace CareerDayApi.Controllers
         public async Task<ActionResult<UserDto>> GetCurrentUser()
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
+            var rememberMe = User.FindFirst("RememberMe")?.Value == "True";
 
             var currentUser = new UserDto
             {
@@ -138,7 +162,7 @@ namespace CareerDayApi.Controllers
                 UserName = user.UserName,
                 Event = user.EventId.HasValue ? await GetEventDetailsAsync(user.EventId) : null,
                 License = user.License,
-                Token = await _tokenService.GenerateToken(user)
+                Token = await _tokenService.GenerateToken(user, rememberMe)
             };
 
             if (currentUser.Event != null) {

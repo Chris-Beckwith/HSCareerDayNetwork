@@ -35,6 +35,8 @@ export default function AddCareers({ careers, categories, careerIds, setValue }:
 
         setValue('careerIds', [...careerIds, careerId].sort((a, b) => a - b),
             { shouldDirty: true })
+
+        setCareer('')
     }
 
     const removeCareer = (careerId: number) => {

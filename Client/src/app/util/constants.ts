@@ -35,4 +35,12 @@ export enum LicenseStatus {
     Cancelled
 }
 
+export enum ContactReason {
+    General,
+    Support,
+    Licensing,
+    Feedback,
+    Other
+}
+
 export const upgradeText = "Upgrade to a Full license to use this feature"
