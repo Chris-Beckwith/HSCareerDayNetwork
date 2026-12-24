@@ -78,11 +78,9 @@ namespace CareerDayApi.Controllers
             var result = await _userManager.ResetPasswordAsync(user, resetPasswordDto.Token, resetPasswordDto.NewPassword);
             if (!result.Succeeded)
             {
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(error.Code, error.Description);
-                }
-                return ValidationProblem();
+                return BadRequest(new ProblemDetails {
+                    Title = "Unable to reset password. The link may be invalid or expired." 
+                });
             }
 
             return NoContent();
